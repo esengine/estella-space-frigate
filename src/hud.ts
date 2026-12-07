@@ -247,7 +247,9 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
     const jobBar = (name: string): Entity => node(job, name, { left: 20, top: 76, width: JOB.bar, height: 6 }, { visualType: UIVisualType.Filled, texture: textures.barFill, color: rgb(ICE), fillMethod: FillMethod.Horizontal, fillOrigin: FillOrigin.Left, fillAmount: 0 });
     const jobAboard = jobBar('ContractAboard'), jobDone = jobBar('ContractDone');
     solid(job, 'ContractRule', { left: 20, right: 20, top: 91, height: 1 }, rgb(ICE, 0.16));
-    const jobHint = label(job, 'ContractHint', { left: 10, top: 99, width: JOB.w - 20, height: 24 }, { size: 15, color: rgb(AMBER), spacing: 1, align: TextAlign.Center });
+    // The hint blinks, so it is not the plate's child but lies over it in a node of the plate's own box (hudEffects' LIVE).
+    const jobLive = node(root, 'ContractLive', { left: 0, top: JOB.top, width: JOB.w, height: JOB.h });
+    const jobHint = label(jobLive, 'ContractHint', { left: 10, top: 99, width: JOB.w - 20, height: 24 }, { size: 15, color: rgb(AMBER), spacing: 1, align: TextAlign.Center });
     const notice = centred(node(root, 'Notice', { left: 0, top: 0, width: 760, height: 64 }), 760, 64);
     image(notice, 'NoticeShade', { left: -60, top: -70, width: 880, height: 204 }, textures.shade);
     const noticeNote = label(notice, 'NoticeNote', { left: 0, top: 0, width: 760, height: 16 }, { size: 11, color: rgb(AMBER), spacing: 6, align: TextAlign.Center });
@@ -418,7 +420,8 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
         fill(hotRing, pace * GAUGE.sweep);
         fill(speedRing, Math.min(pace, GAUGE.redline / GAUGE.fullScale) * GAUGE.sweep);
         fill(speedGlow, Math.min(pace, GAUGE.redline / GAUGE.fullScale) * GAUGE.sweep);
-        ink(speedGlow, rgb(0x9fdcff, 0.3 + 0.08 * Math.sin(ship.time * 3.1)), UIVisual);
+        // In steps of a fiftieth: written every frame it had the whole glass drawn again every frame for a glow's slow breath.
+        ink(speedGlow, rgb(0x9fdcff, Math.round((0.3 + 0.08 * Math.sin(ship.time * 3.1)) * 50) / 50), UIVisual);
         fill(driveRing, shown(ship.throttle) * GAUGE.sweep);
         fill(commandRing, shown(ship.wanted) * GAUGE.sweep);
         const pipAt = around(shown(ship.wanted), GAUGE.command);
@@ -510,6 +513,8 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
         const blink = 0.72 + 0.28 * Math.sin(ship.time * 6);
         place(job, across / 2 - JOB.w / 2, JOB.top);
         fade(job, ease((age - 0.25) / 0.6));
+        place(jobLive, across / 2 - JOB.w / 2, JOB.top);
+        fade(jobLive, ease((age - 0.25) / 0.6));
         if (!online.enabled) {
             const bounty = contract.kind === 'bounty';
             say(jobTitle, `CONTRACT ${pad(contract.number, 2)}`);
@@ -540,7 +545,8 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
             const line = logLines[i]!, old = ship.time - entry.at;
             say(line, `${stamp(entry.at)}   ${entry.text}`);
             ink(line, rgb(entry.tone));
-            fade(line, clamp((12 - old) / 4, 0, 1) * (i === entries.length - 1 ? 1 : 0.7));
+            // In tenths: a line going out is on the glass's own canvas, which is drawn again whenever anything on it changes.
+            fade(line, Math.round(clamp((12 - old) / 4, 0, 1) * 10) / 10 * (i === entries.length - 1 ? 1 : 0.7));
         });
         for (let i = entries.length; i < LOG_LINES; i++) say(logLines[i]!, '');
 

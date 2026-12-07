@@ -68,7 +68,7 @@ try {
             for (const s of costs.scopes) scopes[`${s.system} > ${s.name}`] = (scopes[`${s.system} > ${s.name}`] ?? 0) + s.ms;
             for (const name in costs.native) native[name] = (native[name] ?? 0) + costs.native[name];
             const counted = hook.render();
-            for (const name in counted) if (/shadow\.(reused|draws)$|castChanged|overlay\.(kept|rebuilt)$/.test(name)) kept[name] = (kept[name] ?? 0) + counted[name];
+            for (const name in counted) if (/shadow\.(reused|draws)$|castChanged|overlay\.(kept|rebuilt|inputs)$/.test(name)) kept[name] = (kept[name] ?? 0) + counted[name];
         }
         return { systems, scopes, native, total, drawn: hook.drawn(), counters: hook.render(), kept, gl: globalThis.__glCalls ?? null };
     }, frames);

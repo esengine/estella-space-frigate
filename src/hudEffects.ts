@@ -14,7 +14,12 @@ const MATERIALS = {
     marks: 'assets/ui-effects/marks.esmaterial',
     frost: 'assets/ui-effects/frost.esmaterial',
 } as const;
-const LAYERS = { marks: 1, display: 2 } as const;
+const LAYERS = { marks: 1, display: 2, live: 3 } as const;
+// What on the glass changes every frame, by the name of the node that holds it: the scope (its sweep turns and its contacts
+// drift) and the contract's hint (it blinks). Where no lens is drawn over the glass these have a canvas of their own, so
+// that the engine, which keeps a canvas it drew the frame before when nothing on it changed, keeps the two hundred labels
+// and plates of the rest. Under the lens they stay on the glass, which is one picture there.
+const LIVE = ['Scope', 'ContractLive'] as const;
 const FROSTED = ['Systems', 'WaypointCallout', 'TargetCard'] as const;
 const LENS = { fringe: 0.0016, scan: 0.1, glow: 0.22, wake: 2.4 } as const;
 
@@ -40,6 +45,7 @@ export function installHudEffects(app: App): void {
     let materials: { lens: number; marks: number; frost: number } | null = null;
     let marks: Entity | null = null;
     let sheet: Entity | null = null;
+    let liveSheet: Entity | null = null, live: Entity | null = null;
     let since = 0;
     let covered = 0;
     const sent = new Map<string, number>();
@@ -63,6 +69,11 @@ export function installHudEffects(app: App): void {
             world.insert(sheet, Canvas, { designResolution: { x: DESIGN.width, y: DESIGN.height }, scaleMode: ScaleMode.FixedHeight, layer: LAYERS.marks });
             marks = spawnUIEntity({ world, parent: sheet, node: { fill: true, pointerEvents: UIPointerEvents.None } });
             world.insert(marks, Name, { value: 'HudMarksRoot' });
+            liveSheet = spawnUIEntity({ world, node: { pointerEvents: UIPointerEvents.None } });
+            world.insert(liveSheet, Name, { value: 'HudLive' });
+            world.insert(liveSheet, Canvas, { designResolution: { x: DESIGN.width, y: DESIGN.height }, scaleMode: ScaleMode.FixedHeight, layer: LAYERS.live });
+            live = spawnUIEntity({ world, parent: liveSheet, node: { fill: true, pointerEvents: UIPointerEvents.None } });
+            world.insert(live, Name, { value: 'HudLiveRoot' });
         }
         for (const anchored of world.getEntitiesWithComponents([UIWorldAnchor, Parent])) {
             if (world.get(anchored, Parent).entity === root) world.setParent(anchored, marks);
@@ -71,6 +82,14 @@ export function installHudEffects(app: App): void {
         const shown = Math.round((1 - covered) * 100) / 100;
         if (world.get(marks, UINode).opacity !== shown) world.update(marks, UINode, (n) => { n.opacity = shown; });
         const tier = TIERS[level()];
+        if (live !== null) {
+            if (world.get(live, UINode).opacity !== shown) world.update(live, UINode, (n) => { n.opacity = shown; });
+            const home = tier.lens ? root : live;
+            for (const name of LIVE) {
+                const part = world.findEntityByName(name);
+                if (part !== null && world.get(part, Parent).entity !== home) world.setParent(part, home);
+            }
+        }
         effectOn(world, display, tier.lens ? lens : null);
         effectOn(world, sheet, tier.marks ? materials.marks : null);
         for (const name of FROSTED) {
