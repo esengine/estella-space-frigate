@@ -64,14 +64,18 @@ for (const screen of SCREENS) {
     const cdp = await page.context().newCDPSession(page);
     const take = async (what, seconds, during) => {
         await page.evaluate(() => { window.__gaps.length = 0; window.__gpu = []; window.__meter = setInterval(() => { const f = globalThis.__spaceMeter; if (f) window.__gpu.push([f.gpuMs, f.draws, f.bytes]); }, 100); });
-        await cdp.send('Profiler.enable');
-        await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
-        await cdp.send('Profiler.start');
+        // MINIGAME_WALL times the frames with no profiler on: starting one is itself a pause of some tenths of a second.
+        const wall = !!process.env.MINIGAME_WALL;
+        if (!wall) {
+            await cdp.send('Profiler.enable');
+            await cdp.send('Profiler.setSamplingInterval', { interval: 500 });
+            await cdp.send('Profiler.start');
+        }
         const from = Date.now();
         await during?.(seconds);
         const left = seconds * 1000 - (Date.now() - from);
         if (left > 0) await wait(left);
-        const { profile } = await cdp.send('Profiler.stop');
+        const { profile } = wall ? { profile: { nodes: [], samples: [], timeDeltas: [] } } : await cdp.send('Profiler.stop');
         if (process.env.MINIGAME_PROFILE) await writeFile(path.join(out, `minigame-profile-${what.replace(/\W+/g, '-')}.json`), JSON.stringify({ frames: 0, profile }));
         const got = await page.evaluate(() => { clearInterval(window.__meter); const c = document.querySelector('canvas'); return { gaps: window.__gaps.slice(2), gpu: window.__gpu, graphics: { ...(globalThis.__spaceGraphics ?? {}) }, canvas: c ? [c.width, c.height] : null, heapMB: performance.memory ? Math.round(performance.memory.usedJSHeapSize / 1048576) : null }; });
         const gaps = [...got.gaps].sort((a, b) => a - b), n = gaps.length || 1;
@@ -92,7 +96,7 @@ for (const screen of SCREENS) {
         const gpu = got.gpu.filter((g) => g[0] > 0);
         const line = {
             screen: tag, what, canvas: got.canvas, graphics: { level: got.graphics.level, scale: got.graphics.scale, msaa: got.graphics.msaa, aa: got.graphics.antialiasing, ssao: got.graphics.ssao },
-            fps: +(1000 / mean).toFixed(1), frameMs: { mean: +mean.toFixed(1), p95: +gaps[Math.floor(n * 0.95)].toFixed(1), worst: +gaps[n - 1].toFixed(1) }, over33ms: gaps.filter((g) => g > 33.4).length, frames: n,
+            fps: +(1000 / mean).toFixed(1), longest: got.gaps.map((g, i) => [g, i]).sort((x, y) => y[0] - x[0]).slice(0, 3).map(([g, i]) => `${Math.round(g)} ms at frame ${i}`), frameMs: { mean: +mean.toFixed(1), p95: +gaps[Math.floor(n * 0.95)].toFixed(1), worst: +gaps[n - 1].toFixed(1) }, over33ms: gaps.filter((g) => g > 33.4).length, frames: n,
             busyMsPerFrame: +(busy / n).toFixed(2), wasmMsPerFrame: +(wasm / n).toFixed(2), scriptMsPerFrame: +(script / n).toFixed(2),
             gpuMs: gpu.length ? +(gpu.reduce((s, g) => s + g[0], 0) / gpu.length).toFixed(2) : null, draws: gpu.length ? Math.round(gpu.reduce((s, g) => s + g[1], 0) / gpu.length) : null,
             gpuMB: gpu.length ? Math.round(gpu[gpu.length - 1][2] / 1048576) : null, jsHeapMB: got.heapMB,

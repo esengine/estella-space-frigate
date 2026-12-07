@@ -1,4 +1,4 @@
-import { Device, Material, MeshRenderer, Quality, TextAlign, UIVisual, qualityRunsEffect } from 'esengine';
+import { Device, Material, MeshRenderer, Quality, Storage, TextAlign, UIVisual, qualityRunsEffect } from 'esengine';
 import type { App, QualityController, QualityLevel, QualityMode, QualityPreferences } from 'esengine';
 import { AMBER, DESIGN, EDGE, HAZE, ICE, rgb, type Frame, type Kit } from './hudKit';
 import { SETTLED_FRAMES, pendingShaders } from './shaders';
@@ -23,9 +23,12 @@ interface Choices {
 interface Option { caption: string; pick(c: Choices): void; on(c: Choices): boolean }
 interface Row { title: string; options: Option[] }
 
+// Kept by the engine's storage, which is the host's own (a browser's localStorage, a mini-game's wx storage): a mini-game
+// has no localStorage, and her choices were forgotten there. What a browser kept under the old key is still read.
 const read = (): Choices => {
     try {
-        const raw = JSON.parse(globalThis.localStorage?.getItem(STORE) ?? 'null') as Partial<Choices> | null;
+        const raw = Storage.getJSON<Partial<Choices> | null>(STORE, null)
+            ?? (JSON.parse(globalThis.localStorage?.getItem(STORE) ?? 'null') as Partial<Choices> | null);
         if (raw && typeof raw === 'object') return { mode: raw.mode ?? 'auto', renderScale: raw.renderScale, antialiasing: raw.antialiasing, ssao: raw.ssao, off: (raw.off ?? []).filter((l): l is Look => (LOOKS as readonly string[]).includes(l)) };
     } catch {
         void 0;
@@ -35,7 +38,7 @@ const read = (): Choices => {
 
 const keep = (c: Choices): void => {
     try {
-        globalThis.localStorage?.setItem(STORE, JSON.stringify(c));
+        Storage.setJSON(STORE, c);
     } catch {
         void 0;
     }
