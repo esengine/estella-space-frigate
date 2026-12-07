@@ -218,6 +218,13 @@ function scrim(up) {
     return { version: 1, size: [8, h], layers: [{ shape: 'rect', at: [0, 0], size: [8, h], fill: { type: 'linear', from: up ? [0, h] : [0, 0], to: up ? [0, 0] : [0, h], stops } }] };
 }
 
+// A white fall-off from one edge of the glass, to be tinted: what flashes there when she is hit.
+function edge(up) {
+    const h = 128;
+    const stops = [[0, alpha('#ffffff', 0.85)], [0.35, alpha('#ffffff', 0.3)], [1, alpha('#ffffff', 0)]];
+    return { version: 1, size: [8, h], layers: [{ shape: 'rect', at: [0, 0], size: [8, h], fill: { type: 'linear', from: up ? [0, h] : [0, 0], to: up ? [0, 0] : [0, h], stops } }] };
+}
+
 function shade() {
     const size = 128, c = size / 2;
     return { version: 1, size, layers: [{ shape: 'circle', at: [c, c], radius: c, fill: { type: 'radial', at: [c, c], radius: c, stops: [[0, alpha('#02070b', 0.88)], [0.55, alpha('#02070b', 0.6)], [1, alpha('#02070b', 0)]] } }] };
@@ -245,6 +252,8 @@ const FILES = {
     'scrim-bottom': scrim(true),
     'scrim-top': scrim(false),
     shade: shade(),
+    'edge-bottom': edge(true),
+    'edge-top': edge(false),
 };
 
 if (process.argv[1] === fileURLToPath(import.meta.url)) {

@@ -30,6 +30,8 @@ export interface TargetProbe {
     release: boolean;
     next: boolean;
     picks: { index: number; left: number; top: number }[];
+    /** Where each contact is on the glass this frame, by its place in the list of contacts, and whether it can be seen. */
+    seen: readonly { left: number; top: number; visible: boolean }[];
 }
 
 export function buildTargets(kit: Kit, rocks: readonly Rock[], log: Log): { update(frame: Frame): void; probe: TargetProbe } {
@@ -77,8 +79,9 @@ export function buildTargets(kit: Kit, rocks: readonly Rock[], log: Log): { upda
     image(card, 'TargetWholeTrack', { left: 14, top: 82, width: 184, height: 6 }, textures.barTrack, rgb(ICE));
     const cardWhole = node(card, 'TargetWhole', { left: 14, top: 82, width: 184, height: 6 }, { visualType: UIVisualType.Filled, texture: textures.barFill, color: rgb(ICE), fillMethod: FillMethod.Horizontal, fillOrigin: FillOrigin.Left, fillAmount: 1 });
 
-    const probe: TargetProbe = { selected: -1, current: -1, locked: false, waypointClamped: true, release: false, next: false, picks: [] };
+    const probe: TargetProbe = { selected: -1, current: -1, locked: false, waypointClamped: true, release: false, next: false, picks: [], seen: [] };
     const seen = rocks.map(() => ({ range: Infinity, left: 0, top: 0, visible: false, free: false }));
+    probe.seen = seen;
     const near = new Set<number>();
     let selected = -1, tracked = -1, shownFor = -1, lockAt = 0, announced = false, rate = 0, before = 0;
     let primed = false, heldOff = -Infinity;

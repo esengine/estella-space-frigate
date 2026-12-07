@@ -23,6 +23,7 @@ import { flyOnline, online } from './online';
 import { GRAMS, approach, inHand, tonnage } from './shared/sector';
 import { FIT, refit, refitDue } from './refit';
 import { buildSettings } from './hudSettings';
+import { buildFeedback, feedback } from './hudFeedback';
 import { buildScope } from './hudScope';
 import { installHudEffects } from './hudEffects';
 import { buildTargets } from './hudTargets';
@@ -39,7 +40,7 @@ const BOOT_SECONDS = 2.6;
 
 type Loaded = { textures: Textures; fonts: { regular: number; strong: number } };
 
-const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, fit: FIT, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
+const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, fit: FIT, feedback: feedback, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
 
 export function installHud(app: App): void {
     let loading: Promise<Loaded> | null = null;
@@ -227,6 +228,7 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
     const targets = buildTargets(kit, rocks, log);
     const mine = installMining(app, world, rocks, targets.probe, log);
     const scope = buildScope(kit, rocks, targets.probe);
+    const react = buildFeedback(kit, rocks, targets.probe);
     const desk = buildHelm(kit, targets.probe);
     const settings = buildSettings(app, kit);
     const battery = buildGunnery(kit, log, targets.probe);
@@ -254,7 +256,7 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
     image(notice, 'NoticeShade', { left: -60, top: -70, width: 880, height: 204 }, textures.shade);
     const noticeNote = label(notice, 'NoticeNote', { left: 0, top: 0, width: 760, height: 16 }, { size: 11, color: rgb(AMBER), spacing: 6, align: TextAlign.Center });
     const noticeName = label(notice, 'NoticeName', { left: 0, top: 22, width: 760, height: 36 }, { size: 28, color: rgb(ICE), spacing: 5, align: TextAlign.Center });
-    let briefed = -1, stage = contract.stage, kills = foes.kills;
+    let briefed = -1, stage = contract.stage, kills = foes.kills, made = contract.delivered, madeAt = -10;
     let jumps = ship.jumps, landed = true, impacts = ship.impacts, breaches = ship.breaches, mended = ship.hull, stung = foes.stung, stungAt = -10;
     const press = { down: false, at: 0, left: 0, top: 0, travel: 0 };
     const groups: readonly (readonly [Entity, number, number])[] = [[identity, 0, 1], [view, 0.15, 1], [systems, 0.35, 1], [gauge, 0.5, 1], [desk.root, 0.9, 1]];
@@ -456,6 +458,7 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
         if (frame.click && !looking && !touched && Device.capabilities().pointerLock) void Device.pointerLock(true);
         mine(frame);
         scope(frame);
+        react(frame);
         const laden = mining.hold >= MINING.capacity;
         say(holdValue, `${mining.hold.toFixed(1)} / ${MINING.capacity.toFixed(0)} T`);
         fill(holdBar, Math.round((mining.hold / MINING.capacity) * 24) / 24);
@@ -524,7 +527,12 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
             say(jobHold, `IN HOLD   ${mining.hold.toFixed(1)} T`);
             ink(jobHold, advice.stage === 'return' ? rgb(AMBER) : rgb(HAZE));
             say(jobDelivered, bounty ? `DESTROYED   ${contract.delivered.toFixed(0)} / ${contract.goal}` : `DELIVERED   ${contract.delivered.toFixed(1)} / ${contract.goal} T`);
-            ink(jobDelivered, advice.stage === 'done' ? rgb(ICE) : rgb(HAZE));
+            // For a second after the contract moves on, its count is lit: a change of state, written twice, not a fade.
+            if (contract.delivered > made) madeAt = ship.time;
+            made = contract.delivered;
+            const counted = ship.time - madeAt < 1;
+            ink(jobDelivered, counted ? rgb(AMBER) : advice.stage === 'done' ? rgb(ICE) : rgb(HAZE));
+            ink(jobDone, counted ? rgb(AMBER) : rgb(ICE), UIVisual);
             fill(jobAboard, Math.round(clamp((contract.delivered + (bounty ? 0 : mining.hold)) / contract.goal, 0, 1) * 40) / 40);
             ink(jobAboard, rgb(AMBER, 0.55), UIVisual);
             fill(jobDone, Math.round(clamp(contract.delivered / contract.goal, 0, 1) * 40) / 40);

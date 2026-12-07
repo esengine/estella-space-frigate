@@ -1,0 +1,30 @@
+{
+  "uuid": "3b8c29a6-21ac-4fb7-82b5-c58071d866d5",
+  "version": "2.0",
+  "type": "imageSource",
+  "importer": {
+    "use": "colour",
+    "maxSize": 2048,
+    "compress": "auto",
+    "compressFormat": "uastc",
+    "mipmaps": true,
+    "filterMode": "linear",
+    "wrapMode": "repeat",
+    "sRGB": true,
+    "alphaIsTransparency": true,
+    "mipCoverage": 0,
+    "sliceBorder": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "sheet": {
+      "cellWidth": 0,
+      "cellHeight": 0,
+      "margin": 0,
+      "spacing": 0
+    },
+    "bake": "build"
+  }
+}

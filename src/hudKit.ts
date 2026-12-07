@@ -43,6 +43,8 @@ export const TEXTURES = {
     scrimBottom: 'assets/ui/scrim-bottom.esimage',
     scrimTop: 'assets/ui/scrim-top.esimage',
     shade: 'assets/ui/shade.esimage',
+    edgeTop: 'assets/ui/edge-top.esimage',
+    edgeBottom: 'assets/ui/edge-bottom.esimage',
 } as const;
 
 export const FONTS = { regular: 'assets/ui/fonts/ChakraPetch-Regular.ttf', strong: 'assets/ui/fonts/ChakraPetch-SemiBold.ttf' } as const;

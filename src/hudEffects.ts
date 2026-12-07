@@ -16,10 +16,10 @@ const MATERIALS = {
 } as const;
 const LAYERS = { marks: 1, display: 2, live: 3 } as const;
 // What on the glass changes every frame, by the name of the node that holds it: the scope (its sweep turns and its contacts
-// drift) and the contract's hint (it blinks). Where no lens is drawn over the glass these have a canvas of their own, so
+// drift), the contract's hint (it blinks) and what is shown of an event as it happens (hudFeedback). Where no lens is drawn over the glass these have a canvas of their own, so
 // that the engine, which keeps a canvas it drew the frame before when nothing on it changed, keeps the two hundred labels
 // and plates of the rest. Under the lens they stay on the glass, which is one picture there.
-const LIVE = ['Scope', 'ContractLive'] as const;
+const LIVE = ['Scope', 'ContractLive', 'Feedback'] as const;
 const FROSTED = ['Systems', 'WaypointCallout', 'TargetCard'] as const;
 const LENS = { fringe: 0.0016, scan: 0.1, glow: 0.22, wake: 2.4 } as const;
 
