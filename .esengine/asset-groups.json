@@ -20,6 +20,10 @@
     "textures": {
       "folder": "assets/textures",
       "mode": "remote"
+    },
+    "piano": {
+      "folder": "assets/audio/piano",
+      "mode": "local"
     }
   }
 }
