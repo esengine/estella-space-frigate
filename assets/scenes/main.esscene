@@ -11256,9 +11256,9 @@
       "cells": 64,
       "rings": 7,
       "ripples": 128,
-      "rippleSize": 180,
+      "rippleSize": 140,
       "rippleSpeed": 7,
-      "rippleDamping": 0.8,
+      "rippleDamping": 0.25,
       "foamFade": 0.4
      }
     }

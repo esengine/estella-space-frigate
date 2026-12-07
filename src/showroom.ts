@@ -32,7 +32,8 @@ export const ANCHORAGE: V = ANCHORAGE_SHAPE.at;
 
 /**
  * The views of her at anchor, each of something the engine's water does, in the anchorage's own coordinates: the sea's level is
- * nought, she lies at its origin with her bow to +z, and the way out to the open sea is toward +x and +z.
+ * nought, she lies at its origin with her bow to +z, and the way out to the open sea is toward +x and +z. In the order the weather
+ * suits: the bay, the surf, the rings and the swell in the clear, then the rain and the view from under it.
  */
 /** The view along the beach: from in the surf, low over the white water, looking along the rows of it. */
 function shore(): Shot {
@@ -44,8 +45,9 @@ function shore(): Shot {
 
 export const SEA_SHOTS: readonly Shot[] = [
     { name: 'THE ANCHORAGE', look: 'ONE SEA BAKED FROM THE GROUND UNDER IT: DEEP IN THE BAY, SHOALING TO THE BEACH, OPEN TO THE HORIZON', from: [-250, 64, -330], to: [-196, 44, -252], at: [10, 4, 30], fov: 50, seconds: 9 },
-    { name: 'THE SWELL', look: 'THE WAVES ARE GEOMETRY, AND SHE AND THE BUOYS RIDE THE HEIGHT THE SEA IS DRAWN WITH', from: [156, 5.5, 196], to: [132, 4.2, 158], at: [44, 6, 60], fov: 40, seconds: 9 },
     shore(),
+    { name: 'RINGS ON THE WATER', look: 'HER ENGINES IDLE AT THE WATERLINE AND THE WATER CARRIES IT OFF AS WATER DOES: A TRAIN OF RINGS, THE LONG ONES OUT IN FRONT', from: [38, 9, -118], to: [26, 7, -104], at: [0, 0.2, -74], fov: 46, seconds: 9 },
+    { name: 'THE SWELL', look: 'THE WAVES ARE GEOMETRY, AND SHE AND THE BUOYS RIDE THE HEIGHT THE SEA IS DRAWN WITH', from: [156, 5.5, 196], to: [132, 4.2, 158], at: [44, 6, 60], fov: 40, seconds: 9 },
     { name: 'RAIN ON THE WATER', look: 'THE WEATHER TURNS: THE SEA GREYS AND ROUGHENS, AND EVERY DROP LEAVES ITS RING', from: [70, 15, -44], to: [52, 10, -72], at: [8, 0, -28], fov: 40, seconds: 9 },
     { name: 'UNDER THE SURFACE', look: 'THE SAME WATER FROM BELOW: THE SUN IN SHAFTS, THE SURFACE A CEILING, AND THE DEEP GOING DARK UNDER HER', from: [30, 3, 26], to: [22, -4, 12], at: [0, -1, -10], fov: 55, seconds: 9 },
 ];
@@ -67,7 +69,7 @@ export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place 
  */
 export const SEA_LOOK = {
     sun: [-0.52, -0.5, -0.69] as [number, number, number], sky: 0.5, reflection: 1,
-    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,rain', hold: 16.5, turn: 6, force: '',
+    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
 };
 
 /** How the hall is lit, as shares of what the scene gives its lamps and the way the sun comes in: a check may try others before she is shown. */
@@ -124,6 +126,7 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
     let daylight: { volume: PostProcessVolumeData; sun: Record<string, unknown>; sunTurn: { x: number; y: number; z: number; w: number }; lights: Record<string, Record<string, unknown>> } | null = null;
     let weather: Entity | null = null, forced = '', blink = -1;
     const ride = { y: 0, pitch: 0, roll: 0 };
+    const NOZZLES = [-15, -5, 5, 15], due = NOZZLES.map((_, i) => 0.2 * i);
     const PRESETS = ['clear', 'mist', 'overcast', 'rain', 'storm', 'snow'];
     // Day over the sea, on the lens the voyage uses: the engine's sky and its haze in place of the stars, the sun from over the
     // open water. The weather is the engine's too, and turns the sun, the sky, the fog, the rain and the sea's own state together.
@@ -196,14 +199,14 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
             }
         }
         // A check may ask the sea what it is along a line (SEA_LOOK.line: from x, z to x, z in so many steps): how far from the
-        // shore each place is, how deep, how high the surface stands there now and how much of a breaker.
+        // shore each place is, how deep, how high the surface stands there now, how much of a breaker, and the ripple on it.
         const line = SEA_LOOK.line;
         if (line.length === 5 && waters) {
             const rows: number[][] = [];
             for (let i = 0; i <= line[4]!; i++) {
                 const x = line[0]! + (line[2]! - line[0]!) * i / line[4]!, z = line[1]! + (line[3]! - line[1]!) * i / line[4]!;
                 const at = waters.sample(ANCHORAGE[0] + x, level, ANCHORAGE[2] + z), breaker = waters.sampleBreaker(ANCHORAGE[0] + x, ANCHORAGE[2] + z);
-                rows.push([Math.round(waters.shoreAt(ANCHORAGE[0] + x, ANCHORAGE[2] + z) ?? 0), at ? Number(at.waterDepth.toFixed(1)) : -1, at ? Number((at.surface[1] - level).toFixed(2)) : 0, breaker ? Number(breaker.rise.toFixed(2)) : 0, breaker ? Number(breaker.strength.toFixed(2)) : 0]);
+                rows.push([Math.round(waters.shoreAt(ANCHORAGE[0] + x, ANCHORAGE[2] + z) ?? 0), at ? Number(at.waterDepth.toFixed(1)) : -1, at ? Number((at.surface[1] - level).toFixed(2)) : 0, breaker ? Number(breaker.rise.toFixed(2)) : 0, breaker ? Number(breaker.strength.toFixed(2)) : 0, Number(waters.rippleAt(ANCHORAGE[0] + x, level, ANCHORAGE[2] + z).toFixed(3))]);
             }
             showroom.line = rows;
         }
@@ -216,6 +219,16 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
             showroom.heave = ride.y;
             const qx = Math.sin(ride.pitch / 2), qz = Math.sin(ride.roll / 2), qw = Math.sqrt(Math.max(0, 1 - qx * qx - qz * qz));
             world.update(moored, Transform, (t) => { t.position = { x: 0, y: ride.y + SEA_LOOK.seat, z: 0 }; t.rotation = { x: qx, y: 0, z: qz, w: qw }; });
+        }
+        // Her engines idle, their nozzles at the waterline: each coughs now and then and pushes the water down under it, and the
+        // engine's ripples carry that off as a train of rings (they follow the eye, so only a camera near her sees them). A push
+        // held steady would only hold a dent in the water: it is the change that travels.
+        if (waters) {
+            NOZZLES.forEach((x, i) => {
+                if ((due[i]! -= dt) > 0) return;
+                due[i] = 1.6 + Math.random() * 1.6;
+                waters.disturb(ANCHORAGE[0] + x, level, ANCHORAGE[2] - 57, 5, -1.8 * (0.7 + 0.3 * Math.random()));
+            });
         }
         const beat = Math.round(Math.max(0, Math.sin(ship.time * 3.1)) ** 4 * 10) / 10;
         for (const buoy of buoys) {

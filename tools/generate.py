@@ -1523,7 +1523,7 @@ def make_scene():
     add('AnchorageWater', [transform((sea[0], 0, sea[2])), {'type': 'WaterZone', 'data': {
         'sizeX': a['size'], 'sizeZ': a['size'], 'resolution': 1024, 'material': 'assets/anchorage/water.esmaterial',
         'waveLength': 120, 'waveSpeed': 1, 'waveDirection': 232, 'surf': 1.0, 'surfLength': 24, 'cellSize': 2, 'cells': 64, 'rings': 7,
-        'ripples': 128, 'rippleSize': 180, 'rippleSpeed': 7, 'rippleDamping': 0.8, 'foamFade': 0.4}}])
+        'ripples': 128, 'rippleSize': 140, 'rippleSpeed': 7, 'rippleDamping': 0.25, 'foamFade': 0.4}}])
     add('AnchorageSea', [transform(sea), {'type': 'WaterBody', 'data': {'form': 0, 'waveHeight': 1.5, 'shoreWidth': 26}}])
     place = add('Anchorage', [transform(sea)])
     moored = add('AnchorageShip', [transform(a['ship'])], place)
