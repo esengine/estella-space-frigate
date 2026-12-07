@@ -47,8 +47,7 @@ export const SEA_SHOTS: readonly Shot[] = [
     { name: 'THE SWELL', look: 'THE WAVES ARE GEOMETRY, AND SHE AND THE BUOYS RIDE THE HEIGHT THE SEA IS DRAWN WITH', from: [156, 5.5, 196], to: [132, 4.2, 158], at: [44, 6, 60], fov: 40, seconds: 9 },
     shore(),
     { name: 'RAIN ON THE WATER', look: 'THE WEATHER TURNS: THE SEA GREYS AND ROUGHENS, AND EVERY DROP LEAVES ITS RING', from: [70, 15, -44], to: [52, 10, -72], at: [8, 0, -28], fov: 40, seconds: 9 },
-    // A view from under the surface is left out until it is right: looking down into the deep bay it comes out brown and stippled
-    // where it should go to blue (tools/check-anchorage.mjs ANCHORAGE_SHOTS can put a camera there to look).
+    { name: 'UNDER THE SURFACE', look: 'THE SAME WATER FROM BELOW: THE SUN IN SHAFTS, ITS WEB ON THE BED, AND HER SHADOW SIXTY METRES DOWN', from: [30, 3, 26], to: [22, -4, 12], at: [0, -1, -10], fov: 55, seconds: 9 },
 ];
 
 export type Place = 'dock' | 'anchorage';
@@ -68,7 +67,7 @@ export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place 
  */
 export const SEA_LOOK = {
     sun: [-0.52, -0.5, -0.69] as [number, number, number], sky: 0.5, reflection: 1,
-    seat: 4, patience: 120, haze: 0.00016, air: {} as Record<string, number>, water: {} as Record<string, number>, weather: 'clear,rain', hold: 12, turn: 6, force: '',
+    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,rain', hold: 16.5, turn: 6, force: '',
 };
 
 /** How the hall is lit, as shares of what the scene gives its lamps and the way the sun comes in: a check may try others before she is shown. */
@@ -143,7 +142,7 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
                 if (e.type === 'vignette') return { ...e, uniforms: { ...e.uniforms, u_intensity: 0.2 } };
                 return e;
             });
-            world.insert(camera, PostProcessVolume, { ...volume, effects: [
+            const lens = [
                 { type: 'skyAtmosphere', enabled: true, uniforms: {
                     u_planetRadius: 0, u_unitsPerKm: 1000, u_altitude: 0.02, u_intensity: 1.1, u_haze: 0.6, u_clouds: 0.3, u_cloudBase: 1.8, u_cloudThickness: 1.2,
                     u_lightScene: 1, u_panorama: 0, u_groundAlbedo: 0.2, u_sunBrightness: 30, u_followSun: 1, ...SEA_LOOK.air } },
@@ -153,7 +152,12 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
                 ...effects,
                 // The eye's own adjustment, which the weather leans on: without it a wet sky is a dark picture.
                 { type: 'autoExposure', enabled: true, uniforms: { u_bias: 0, u_speedDown: 3, u_minEV: -2, u_maxEV: 2 } },
-            ] });
+                // The weather says how hard it rains; this is how the drops look at this picture's exposure. At the engine's own
+                // brightness each drop near the lens is a white bead and each streak a row of them.
+                { type: 'rain', enabled: true, uniforms: { u_intensity: 0, u_wetness: 0, u_puddles: 0, u_wetGlint: 0.6, u_streakBrightness: SEA_LOOK.drops } },
+            ];
+            // `off` names effects a check leaves out, to see what each gives the picture.
+            world.insert(camera, PostProcessVolume, { ...volume, effects: lens.map((e) => (SEA_LOOK.off.includes(e.type) ? { ...e, enabled: false } : e)) });
             world.update(sun, Transform, (t) => { t.rotation = lookRotation([0, 0, 0], [...SEA_LOOK.sun]); });
             for (const [name, to] of Object.entries({ Sky: { intensity: SEA_LOOK.sky, reflectionScale: SEA_LOOK.reflection, color: { r: 0.66, g: 0.78, b: 1, a: 1 } }, Rim: { intensity: 0 }, PlanetShine: { intensity: 0 } })) {
                 const fill = world.findEntityByName(name);
