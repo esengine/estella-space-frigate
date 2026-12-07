@@ -4,10 +4,11 @@ import { lookRotation } from './flight';
 import { guns } from './gunnery';
 import { helm, turnBack, type Vec } from './helm';
 import { hullBlocks } from './hudKit';
-import { RAIDER, advance, formUp, waveSize, type Hazard, type Mind } from './raiderMind';
+import { contract } from './contract';
+import { RAIDER, advance, formUp, raiderHull, waveGap, waveSize, type Hazard, type Mind } from './raiderMind';
 import { FIELD_DRIFT, ship } from './shipState';
 
-export interface Foe { slot: number; alive: boolean; hull: number; mind: Mind }
+export interface Foe { slot: number; alive: boolean; hull: number; full: number; mind: Mind }
 
 export const foes = { peace: false, due: Infinity, wave: 0, kills: 0, shots: 0, stung: 0, note: '', list: [] as Foe[], berth: Infinity };
 
@@ -31,7 +32,7 @@ export function createRaiders(app: App): (world: World, dt: number) => void {
             const root = world.findEntityByName(`Raider${i}`);
             if (root === null) break;
             made.push({ root, smoke: world.findEntityByName(`Raider${i}Smoke`), home: { ...world.get(root, Transform).position } });
-            foes.list.push({ slot: i, alive: false, hull: 0, mind: formUp(0, i, { x: 0, y: 0, z: 1 }, roll) });
+            foes.list.push({ slot: i, alive: false, hull: 0, full: RAIDER.hull, mind: formUp(0, i, { x: 0, y: 0, z: 1 }, roll) });
         }
         for (let i = 0; ; i++) { const e = world.findEntityByName(`Rock${i}`); if (e === null) break; rocks.push(e); }
         for (let i = 0; ; i++) { const e = world.findEntityByName(`FoeBolt${i}`); if (e === null) break; bolts.push({ entity: e, at: { x: 0, y: 0, z: 0 }, way: { x: 0, y: 0, z: 1 }, flown: 0, live: false }); }
@@ -65,10 +66,10 @@ export function createRaiders(app: App): (world: World, dt: number) => void {
         } else if (flying.length === 0) {
             if (foes.peace || ship.tour) foes.due = Infinity;
             else {
-                if (foes.due === Infinity) foes.due = ship.time + (foes.wave === 0 ? RAIDER.first : RAIDER.gap);
+                if (foes.due === Infinity) foes.due = ship.time + (foes.wave === 0 ? RAIDER.first : waveGap(contract.completions));
                 if (ship.time >= foes.due) {
-                    const count = Math.min(waveSize(foes.wave), foes.list.length);
-                    for (let slot = 0; slot < count; slot++) Object.assign(foes.list[slot]!, { alive: true, hull: RAIDER.hull, mind: formUp(foes.wave, slot, helm.forward, roll) });
+                    const count = Math.min(waveSize(foes.wave), foes.list.length), hull = raiderHull(contract.completions);
+                    for (let slot = 0; slot < count; slot++) Object.assign(foes.list[slot]!, { alive: true, hull, full: hull, mind: formUp(foes.wave, slot, helm.forward, roll) });
                     foes.wave++;
                     foes.due = Infinity;
                     foes.note = `HOSTILES   ${count} RAIDERS INBOUND`;
@@ -123,7 +124,7 @@ export function createRaiders(app: App): (world: World, dt: number) => void {
                 t.position = { ...mind.at };
                 t.rotation = lookRotation([mind.at.x + mind.way.x, mind.at.y + mind.way.y, mind.at.z + mind.way.z], [mind.at.x, mind.at.y, mind.at.z]);
             });
-            const rate = foe.hull <= RAIDER.hull / 2 ? 45 : 0;
+            const rate = foe.hull <= foe.full / 2 ? 45 : 0;
             if (rig.smoke !== null && world.get(rig.smoke, ParticleEmitter).rate !== rate) world.update(rig.smoke, ParticleEmitter, (p) => { p.rate = rate; });
         }
         foes.berth = Math.min(foes.berth, berth);

@@ -77,4 +77,7 @@ export function formUp(wave: number, slot: number, forward: V, roll: () => numbe
     return { at, way: unit({ x: -at.x, y: -at.y, z: -at.z }), mode: 'run', aside: flat, shots: 0, wait: slot * 0.7, cool: 0, passes: 0 };
 }
 
+// Each contract she completes brings raiders that take more to bring down, and brings them sooner.
+export const raiderHull = (completions: number): number => RAIDER.hull + 2 * Math.min(4, Math.max(0, completions));
+export const waveGap = (completions: number): number => Math.max(24, RAIDER.gap - 4 * Math.max(0, completions));
 export const waveSize = (wave: number): number => Math.min(RAIDER.most, 2 + Math.min(1, wave));

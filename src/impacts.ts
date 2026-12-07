@@ -3,6 +3,7 @@ import type { App, Entity, World } from 'esengine';
 import { IMPACT, absorb, clearance, rockMass, spinFrom, strike, touch } from './collision';
 import { helm, setEngine, turnBack, turnBy, type Vec } from './helm';
 import { online, parkedRock, pinnedRock } from './online';
+import { FIT } from './refit';
 import { SHIELD } from './shieldShape';
 import { DRIFTING_ROCKS, FIELD_DRIFT, FIELD_HALF_LENGTH, TOP_SPEED, ship } from './shipState';
 
@@ -98,7 +99,7 @@ export function createImpacts(app: App): (world: World, dt: number, cruise: numb
         ship.gap = nearest;
         ship.closest = Math.min(ship.closest, nearest);
 
-        if (ship.time - ship.struck > IMPACT.regenAfter && ship.hull > 0) ship.shield = Math.min(1, ship.shield + IMPACT.regen * dt);
+        if (ship.time - ship.struck > IMPACT.regenAfter && ship.hull > 0) ship.shield = Math.min(1, ship.shield + IMPACT.regen * FIT.shield * dt);
         if (ship.hull <= 0) {
             if (down < 0) { down = ship.time; ship.breaches++; }
             setEngine(0);

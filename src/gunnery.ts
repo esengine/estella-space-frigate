@@ -2,6 +2,7 @@ import { Light, Particle, ParticleEmitter, Transform } from 'esengine';
 import type { App, Entity, World } from 'esengine';
 import { clamp, lookRotation } from './flight';
 import { BATTERIES, GUNNERY, boreOf, crossing, dispersion, intercept, limit, muzzleOf, rayToSphere, scatter, slew, solve, wrap, type Mount, type Turret } from './gunSolution';
+import { FIT } from './refit';
 import { helm, mulQuat, turnBack, turnBy, type Quat, type Vec } from './helm';
 import { FIELD_DRIFT, ship as vessel } from './shipState';
 
@@ -182,7 +183,7 @@ export function createGunnery(app: App): (world: World, dt: number, sight: { fro
             turret.pitch = now.pitch;
             turret.bears = want.bears;
             turret.onTarget = want.bears && Math.abs(wrap(want.yaw - now.yaw)) < GUNNERY.tolerance && Math.abs(want.pitch - now.pitch) < GUNNERY.tolerance;
-            turret.loaded = Math.min(1, turret.loaded + dt / GUNNERY.reload);
+            turret.loaded = Math.min(1, turret.loaded + (dt * FIT.loading) / GUNNERY.reload);
             turret.kick = Math.max(0, turret.kick - dt / GUNNERY.recoilSeconds);
             turret.flash = Math.max(0, turret.flash - dt / 0.22);
             turret.bore = boreOf(turret, turret);

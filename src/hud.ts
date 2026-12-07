@@ -10,7 +10,7 @@ import {
     ALERT, AMBER, Contact, DESIGN, EDGE, FONTS, HAZE, ICE, TEXTURES, createKit, ease, pad, reach, rgb, stamp,
     type Frame, type Log, type Rgba, type Rock, type Textures,
 } from './hudKit';
-import { CONTRACT, advise, contract, deliver } from './contract';
+import { CONTRACT, advise, contract, credit, deliver, renew, resultOf, titleOf } from './contract';
 import { guns } from './gunnery';
 import { buildGunnery } from './hudGunnery';
 import { MINING, installMining, mining } from './hudMining';
@@ -21,7 +21,7 @@ import { director } from './director';
 import { buildStation } from './hudStation';
 import { flyOnline, online } from './online';
 import { GRAMS, approach, inHand, tonnage } from './shared/sector';
-import { refit } from './refit';
+import { FIT, refit, refitDue } from './refit';
 import { buildSettings } from './hudSettings';
 import { buildScope } from './hudScope';
 import { installHudEffects } from './hudEffects';
@@ -39,7 +39,7 @@ const BOOT_SECONDS = 2.6;
 
 type Loaded = { textures: Textures; fonts: { regular: number; strong: number } };
 
-const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
+const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, fit: FIT, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
 
 export function installHud(app: App): void {
     let loading: Promise<Loaded> | null = null;
@@ -240,7 +240,7 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
     const job = sliced(root, 'Contract', { left: 0, top: JOB.top, width: JOB.w, height: JOB.h }, textures.plate, 26);
     const jobTitle = label(job, 'ContractTitle', { left: 20, top: 12, width: 240, height: 14 }, { size: 10, color: rgb(AMBER), spacing: 2.6, content: 'CONTRACT' });
     const jobState = label(job, 'ContractState', { right: 20, top: 12, width: 220, height: 14 }, { size: 10, color: rgb(HAZE), spacing: 2.2, align: TextAlign.Right });
-    const jobGoal = label(job, 'ContractGoal', { left: 20, top: 30, width: JOB.bar, height: 20 }, { size: 14, color: rgb(ICE), spacing: 1.2, content: `MINE ${CONTRACT.goal} T OF ORE AND DELIVER IT TO THE GATE` });
+    const jobGoal = label(job, 'ContractGoal', { left: 20, top: 30, width: JOB.bar, height: 20 }, { size: 14, color: rgb(ICE), spacing: 1.2, content: '' });
     const jobHold = label(job, 'ContractHold', { left: 20, top: 55, width: 200, height: 16 }, { size: 11, color: rgb(HAZE), spacing: 1.6 });
     const jobDelivered = label(job, 'ContractDelivered', { right: 20, top: 55, width: 240, height: 16 }, { size: 11, color: rgb(HAZE), spacing: 1.6, align: TextAlign.Right });
     image(job, 'ContractTrack', { left: 20, top: 76, width: JOB.bar, height: 6 }, textures.barTrack, rgb(ICE));
@@ -252,7 +252,7 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
     image(notice, 'NoticeShade', { left: -60, top: -70, width: 880, height: 204 }, textures.shade);
     const noticeNote = label(notice, 'NoticeNote', { left: 0, top: 0, width: 760, height: 16 }, { size: 11, color: rgb(AMBER), spacing: 6, align: TextAlign.Center });
     const noticeName = label(notice, 'NoticeName', { left: 0, top: 22, width: 760, height: 36 }, { size: 28, color: rgb(ICE), spacing: 5, align: TextAlign.Center });
-    let briefed = -1, stage = contract.stage;
+    let briefed = -1, stage = contract.stage, kills = foes.kills;
     let jumps = ship.jumps, landed = true, impacts = ship.impacts, breaches = ship.breaches, mended = ship.hull, stung = foes.stung, stungAt = -10;
     const press = { down: false, at: 0, left: 0, top: 0, travel: 0 };
     const groups: readonly (readonly [Entity, number, number])[] = [[identity, 0, 1], [view, 0.15, 1], [systems, 0.35, 1], [gauge, 0.5, 1], [desk.root, 0.9, 1]];
@@ -323,9 +323,18 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
         if (helm.arrived) {
             log.say(mining.hold > 0 ? `DELIVERED ${mining.hold.toFixed(1)} T   NAV ${pad(helm.leg, 2)} ${helm.gateName}` : `GATE REACHED   NAV ${pad(helm.leg, 2)} ${helm.gateName}`, AMBER);
             mining.delivered = Math.round((mining.delivered + mining.hold) * 10) / 10;
-            if (deliver(mining.hold, ship.time)) log.say(`CONTRACT COMPLETE   ${CONTRACT.goal} T OF ORE DELIVERED`, AMBER);
-            else if (mining.hold > 0 && !contract.done) log.say(`CONTRACT   ${(CONTRACT.goal - contract.delivered).toFixed(1)} T STILL TO DELIVER`, AMBER);
+            if (deliver(mining.hold, ship.time)) log.say(`CONTRACT COMPLETE   ${resultOf(contract)}`, AMBER);
+            else if (mining.hold > 0 && !contract.done && contract.kind === 'ore') log.say(`CONTRACT   ${(contract.goal - contract.delivered).toFixed(1)} T STILL TO DELIVER`, AMBER);
             mining.hold = 0;
+        }
+        if (foes.kills !== kills) {
+            if (!online.enabled && credit(foes.kills - kills, ship.time)) log.say(`CONTRACT COMPLETE   ${resultOf(contract)}`, AMBER);
+            kills = foes.kills;
+        }
+        // The next contract is hers once the refit this one earned is fitted and its notice has had its time on the glass.
+        if (!online.enabled && contract.done && !refitDue(contract.completions) && ship.time - Math.max(refit.installedAt, contract.doneAt) >= CONTRACT.banner) {
+            const terms = renew(ship.time);
+            if (terms) log.say(`CONTRACT ${pad(contract.number, 2)} ACCEPTED   ${titleOf(terms)}`, AMBER);
         }
 
         const bound = systemAt(ship.bound);
@@ -458,7 +467,8 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
             locked: targets.probe.locked,
             inRange: picked !== null && Math.hypot(picked.at.x, picked.at.y, picked.at.z) <= MINING.range,
             armed: mining.armed, firing: mining.firing, reason: mining.reason, combat: guns.view,
-            mode: helm.mode, stopped: helm.order <= 0, away: ship.away, gate: helm.gateName, refit: refit.result,
+            mode: helm.mode, stopped: helm.order <= 0, away: ship.away, gate: helm.gateName, refit: refitDue(contract.completions) ? '' : refit.result,
+            hostiles: foes.list.reduce((n, foe) => n + (foe.alive ? 1 : 0), 0),
         });
         if (online.enabled) {
             // In the station's hands the engine order is rung off, so that when she is let go she lies where she was left.
@@ -492,7 +502,7 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
             fill(jobDone, Math.round(clamp(online.rock.total > 0 ? online.rock.remaining / online.rock.total : 0, 0, 1) * 200) / 200);
         }
         contract.stage = advice.stage; contract.cue = advice.cue; contract.text = advice.text;
-        if (state.booted && briefed < 0 && !online.enabled) { briefed = ship.time; log.say(`CONTRACT ACCEPTED   MINE ${CONTRACT.goal} T OF ORE FOR THE GATE`, AMBER); }
+        if (state.booted && briefed < 0 && !online.enabled) { briefed = ship.time; contract.issuedAt = ship.time; log.say(`CONTRACT ACCEPTED   ${titleOf(contract)}`, AMBER); }
         if (advice.stage !== stage) {
             if (advice.stage === 'return') log.say(online.enabled ? `ORE ABOARD   CARRY IT TO ${helm.gateName}` : `CONTRACT ORE ABOARD   RETURN TO ${helm.gateName}`, AMBER);
             stage = advice.stage;
@@ -501,29 +511,36 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
         place(job, across / 2 - JOB.w / 2, JOB.top);
         fade(job, ease((age - 0.25) / 0.6));
         if (!online.enabled) {
+            const bounty = contract.kind === 'bounty';
+            say(jobTitle, `CONTRACT ${pad(contract.number, 2)}`);
+            say(jobGoal, bounty ? `DESTROY ${contract.goal} RAIDERS THAT COME FOR HER` : `MINE ${contract.goal} T OF ORE AND DELIVER IT TO THE GATE`);
             say(jobState, advice.stage === 'done' ? 'COMPLETE' : advice.stage === 'return' ? 'RETURN TO GATE' : 'IN PROGRESS');
             ink(jobState, advice.stage === 'done' ? rgb(ICE) : advice.stage === 'return' ? rgb(AMBER) : rgb(HAZE));
             say(jobHold, `IN HOLD   ${mining.hold.toFixed(1)} T`);
             ink(jobHold, advice.stage === 'return' ? rgb(AMBER) : rgb(HAZE));
-            say(jobDelivered, `DELIVERED   ${contract.delivered.toFixed(1)} / ${CONTRACT.goal} T`);
+            say(jobDelivered, bounty ? `DESTROYED   ${contract.delivered.toFixed(0)} / ${contract.goal}` : `DELIVERED   ${contract.delivered.toFixed(1)} / ${contract.goal} T`);
             ink(jobDelivered, advice.stage === 'done' ? rgb(ICE) : rgb(HAZE));
-            fill(jobAboard, Math.round(clamp((contract.delivered + mining.hold) / CONTRACT.goal, 0, 1) * 40) / 40);
+            fill(jobAboard, Math.round(clamp((contract.delivered + (bounty ? 0 : mining.hold)) / contract.goal, 0, 1) * 40) / 40);
             ink(jobAboard, rgb(AMBER, 0.55), UIVisual);
-            fill(jobDone, Math.round(clamp(contract.delivered / CONTRACT.goal, 0, 1) * 40) / 40);
+            fill(jobDone, Math.round(clamp(contract.delivered / contract.goal, 0, 1) * 40) / 40);
         }
         say(jobHint, advice.text);
-        ink(jobHint, advice.stage === 'done' && !advice.urgent ? rgb(ICE, 0.9) : rgb(AMBER, advice.urgent ? blink : 0.9));
-        const fitted = refit.installedAt >= 0;
-        const told = fitted ? ship.time - refit.installedAt : contract.done ? ship.time - contract.doneAt : briefed >= 0 ? ship.time - briefed : -1;
+        // A label that only fades or blinks does it by its node's opacity, which the engine reads as it draws: writing the
+        // colour of a Text has the label laid out again, and these were laid out every frame.
+        ink(jobHint, advice.stage === 'done' && !advice.urgent ? rgb(ICE) : rgb(AMBER));
+        fade(jobHint, advice.urgent ? blink : 0.9);
+        const fitted = contract.done && !refitDue(contract.completions);
+        const told = fitted ? ship.time - refit.installedAt : contract.done ? ship.time - contract.doneAt : briefed >= 0 ? ship.time - contract.issuedAt : -1;
         const showing = told >= 0 && told < CONTRACT.banner && (contract.done || !ship.away) && !refit.open;
         place(notice, across / 2, contract.done ? 292 : 250);
         fade(notice, showing ? clamp(told * 3, 0, 1) * clamp((CONTRACT.banner - told) * 1.2, 0, 1) : 0);
         say(noticeNote, fitted ? 'REFIT FITTED' : contract.done ? 'CONTRACT COMPLETE' : 'NEW CONTRACT');
-        say(noticeName, fitted ? refit.result : contract.done ? `${CONTRACT.goal} T OF ORE DELIVERED` : `MINE ${CONTRACT.goal} T OF ORE FOR THE GATE`);
+        say(noticeName, fitted ? refit.result : contract.done ? resultOf(contract) : titleOf(contract));
         entries.forEach((entry, i) => {
             const line = logLines[i]!, old = ship.time - entry.at;
             say(line, `${stamp(entry.at)}   ${entry.text}`);
-            ink(line, rgb(entry.tone, clamp((12 - old) / 4, 0, 1) * (i === entries.length - 1 ? 1 : 0.7)));
+            ink(line, rgb(entry.tone));
+            fade(line, clamp((12 - old) / 4, 0, 1) * (i === entries.length - 1 ? 1 : 0.7));
         });
         for (let i = entries.length; i < LOG_LINES; i++) say(logLines[i]!, '');
 

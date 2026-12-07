@@ -90,7 +90,7 @@ function plate() {
     return {
         version: 1, size,
         layers: [
-            { id: 'body', shape: 'polygon', points: outline, fill: { type: 'linear', from: [0, 0], to: [0, size], stops: [[0, alpha('#0b1d28', 0.74)], [0.5, alpha(PLATE, 0.66)], [1, alpha('#040c12', 0.78)]] }, effects: [{ type: 'bevel', size: 2, angle: 115, depth: 0.5, shade: '#00000066' }] },
+            { id: 'body', shape: 'polygon', points: outline, fill: { type: 'linear', from: [0, 0], to: [0, size], stops: [[0, alpha('#0b1d28', 0.9)], [0.5, alpha(PLATE, 0.86)], [1, alpha('#040c12', 0.92)]] }, effects: [{ type: 'bevel', size: 2, angle: 115, depth: 0.5, shade: '#00000066' }] },
             { shape: 'polygon', points: outline, stroke: { color: alpha(ICE, 0.22), width: 1.5, align: 'inside', join: 'miter' } },
             { shape: 'line', points: [[1, 1.5], [size - cut, 1.5]], stroke: { color: alpha(ICE, 0.5), width: 1.5, cap: 'butt' } },
             { shape: 'line', points: [[size - cut, 1.5], [size - 1.5, cut]], stroke: { color: alpha(AMBER, 0.95), width: 2.5, cap: 'butt' }, effects: [{ type: 'glow', color: AMBER, blur: 6, opacity: 0.5 }] },
@@ -220,7 +220,7 @@ function scrim(up) {
 
 function shade() {
     const size = 128, c = size / 2;
-    return { version: 1, size, layers: [{ shape: 'circle', at: [c, c], radius: c, fill: { type: 'radial', at: [c, c], radius: c, stops: [[0, alpha('#02070b', 0.72)], [0.55, alpha('#02070b', 0.42)], [1, alpha('#02070b', 0)]] } }] };
+    return { version: 1, size, layers: [{ shape: 'circle', at: [c, c], radius: c, fill: { type: 'radial', at: [c, c], radius: c, stops: [[0, alpha('#02070b', 0.88)], [0.55, alpha('#02070b', 0.6)], [1, alpha('#02070b', 0)]] } }] };
 }
 
 const FILES = {

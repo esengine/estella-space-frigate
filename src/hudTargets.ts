@@ -199,7 +199,7 @@ export function buildTargets(kit: Kit, rocks: readonly Rock[], log: Log): { upda
                 const near = s.range <= (hostile ? GUNNERY.reach : MINING.range);
                 say(cardReach, hostile ? (near ? 'IN GUN RANGE' : 'OUT OF RANGE') : rocks[current]!.big ? '' : near ? 'IN RANGE' : 'OUT OF RANGE');
                 ink(cardReach, near ? rgb(HAZE) : rgb(AMBER));
-                const whole = hostile ? clamp(foes.list[rocks[current]!.foe!]!.hull / RAIDER.hull, 0, 1) : clamp(mining.integrity[current] ?? 1, 0, 1);
+                const whole = hostile ? clamp(foes.list[rocks[current]!.foe!]!.hull / foes.list[rocks[current]!.foe!]!.full, 0, 1) : clamp(mining.integrity[current] ?? 1, 0, 1);
                 fill(cardWhole, Math.round(whole * 24) / 24);
                 ink(cardWhole, hostile ? rgb(ALERT) : working ? rgb(AMBER) : rgb(ICE), UIVisual);
             }
@@ -235,7 +235,7 @@ export function buildTargets(kit: Kit, rocks: readonly Rock[], log: Log): { upda
         fade(beacon, due && !guns.view ? 0.25 + 0.75 * beat : 0);
         ink(bracket, due ? rgb(AMBER) : rgb(0xffffff), UIVisual);
         ink(diamond, due ? rgb(AMBER) : rgb(0xffffff), UIVisual);
-        ink(waypointName, rgb(AMBER, due ? 0.6 + 0.4 * beat : 1));
+        fade(waypointName, due ? 0.6 + 0.4 * beat : 1);
         say(waypointName, due ? `DELIVER ORE  ${helm.gateName}` : `NAV ${pad(helm.leg, 2)}  ${helm.gateName}`);
         say(waypointRange, reach(away));
         say(waypointEta, ship.speed > 1 ? `ETA ${stamp((away * METRES) / ship.speed)}` : 'ETA  HOLDING');

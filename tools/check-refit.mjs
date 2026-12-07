@@ -139,6 +139,33 @@ try {
     await b.shoot('1-fitted');
     const after = await b.recharged();
     expect('at the same throttle the capacitor then comes back half again as fast', Math.abs(after.gained / before.gained - 1.5) < 0.02 && Math.abs(after.throttle[0] - before.throttle[0]) < 0.02, { before, after });
+
+    // The next contract: a bounty, which only raiders shot down count toward, and a refit of its own from a different pair.
+    const next = () => b.page.evaluate(() => { const h = window.__spaceHud, c = h.contract; return { number: c.number, kind: c.kind, goal: c.goal, made: c.delivered, done: c.done, completions: c.completions, stage: c.stage, text: c.text, installs: h.refit.installs, spots: Object.keys(h.refitSpots), loading: h.fit.loading, shield: h.fit.shield }; });
+    await b.step(60 * 8);
+    const hunt = await next();
+    expect('once the refit is fitted the next contract is hers: three raiders to destroy', hunt.number === 2 && hunt.kind === 'bounty' && hunt.goal === 3 && !hunt.done && hunt.stage === 'hunt' && hunt.spots.length === 0, hunt);
+    await b.shoot('2-bounty');
+    await b.toGate(12);
+    const carried = await next();
+    expect('ore carried to the gate does nothing for a bounty', carried.made === 0 && !carried.done && carried.completions === 1, carried);
+    await b.page.evaluate(() => { window.__spaceHud.foes.kills += 2; });
+    await b.step(2);
+    const two = await next();
+    await b.page.evaluate(() => { window.__spaceHud.foes.kills += 1; });
+    await b.step(2);
+    const three = await next();
+    expect('each raider shot down counts, and the third completes it and owes her another refit', two.made === 2 && !two.done && three.done && three.completions === 2 && three.spots.includes('entry'), { two, three });
+    for (const key of ['KeyU', 'KeyK']) await b.tap(key);
+    await b.shoot('3-second-choice');
+    const offered = await next();
+    await b.tap('Enter');
+    const armed = await next();
+    expect('this time the choice is shield or guns, and the guns fitted load a quarter faster', ['shield', 'guns'].every((s) => offered.spots.includes(s)) && !offered.spots.includes('hold') && armed.installs === 2 && Math.abs(armed.loading - 1.25) < 1e-9 && armed.shield === 1, { offered, armed });
+    await b.step(60 * 8);
+    const third = await next();
+    expect('and the contract after it asks for more ore than the first did', third.number === 3 && third.kind === 'ore' && third.goal === 15 && third.made === 0 && !third.done && third.stage === 'mine', third);
+    await b.shoot('4-third-contract');
     await b.page.close();
 } catch (err) {
     problems.push(String(err?.stack ?? err));

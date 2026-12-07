@@ -1,10 +1,11 @@
-import { CONTRACT, advise, contract, deliver, stageOf, type Situation } from '../src/contract';
+import { CONTRACT, advise, contract, credit, deliver, renew, stageOf, termsOf, titleOf, type Situation } from '../src/contract';
+import { raiderHull, waveGap } from '../src/raiderMind';
 
 const at: Situation = { hold: 0, target: 'none', locked: false, inRange: false, armed: false, firing: false, reason: '', combat: false, mode: 'manual', stopped: false, away: false, gate: 'KESTREL GATE' };
 const told = (now: Partial<Situation>) => advise({ ...at, ...now });
 
 describe('the first contract', () => {
-    beforeEach(() => { Object.assign(contract, { delivered: 0, done: false, doneAt: -1, completions: 0 }); });
+    beforeEach(() => { Object.assign(contract, { number: 1, kind: 'ore', goal: CONTRACT.goal, issuedAt: 0, delivered: 0, done: false, doneAt: -1, completions: 0 }); });
 
     it('walks a hand that has read nothing from a rock to the beam, one order at a time', () => {
         expect(told({})).toMatchObject({ stage: 'mine', cue: 'Lock' });
@@ -45,5 +46,43 @@ describe('the first contract', () => {
         expect(contract).toMatchObject({ delivered: CONTRACT.goal, done: true, doneAt: 3, completions: 1 });
         expect(stageOf(0)).toBe('done');
         expect(told({ hold: 30 })).toMatchObject({ stage: 'done', cue: '', urgent: false });
+    });
+
+    it('is followed by a bounty and then by more ore, each kind asking more than the last time', () => {
+        expect([1, 2, 3, 4, 5, 6].map(termsOf)).toEqual([
+            { kind: 'ore', goal: 10 }, { kind: 'bounty', goal: 3 }, { kind: 'ore', goal: 15 },
+            { kind: 'bounty', goal: 4 }, { kind: 'ore', goal: 20 }, { kind: 'bounty', goal: 5 },
+        ]);
+        expect(termsOf(41)).toEqual({ kind: 'ore', goal: 30 });
+        expect(termsOf(40)).toEqual({ kind: 'bounty', goal: 6 });
+        expect(titleOf(termsOf(2))).toBe('DESTROY 3 RAIDERS');
+        expect(renew(1)).toBe(null);
+        deliver(10, 5);
+        expect(renew(20)).toEqual({ kind: 'bounty', goal: 3 });
+        expect(contract).toMatchObject({ number: 2, kind: 'bounty', goal: 3, issuedAt: 20, delivered: 0, done: false, completions: 1 });
+    });
+
+    it('a bounty counts raiders and nothing else, and sends her nowhere', () => {
+        deliver(10, 5);
+        renew(20);
+        expect(stageOf(40)).toBe('hunt');
+        expect(deliver(40, 21)).toBe(false);
+        expect(contract.delivered).toBe(0);
+        expect(told({}).text).toMatch(/NO RAIDERS IN SIGHT/);
+        expect(told({ hostiles: 2 })).toMatchObject({ stage: 'hunt', cue: 'Lock' });
+        expect(told({ hostiles: 2, target: 'raider', locked: true })).toMatchObject({ cue: '', urgent: false });
+        expect(told({ hostiles: 2, away: true })).toMatchObject({ cue: 'Orbit' });
+        expect(credit(2, 30)).toBe(false);
+        expect(credit(1, 31)).toBe(true);
+        expect(contract).toMatchObject({ delivered: 3, done: true, doneAt: 31, completions: 2 });
+        expect(credit(1, 32)).toBe(false);
+        expect(renew(40)).toEqual({ kind: 'ore', goal: 15 });
+        expect(credit(1, 41)).toBe(false);
+        expect(stageOf(15)).toBe('return');
+    });
+
+    it('raiders take more killing and come sooner with each contract she completes, up to a limit', () => {
+        expect([0, 1, 2, 4, 9].map(raiderHull)).toEqual([9, 11, 13, 17, 17]);
+        expect([0, 1, 4, 9].map(waveGap)).toEqual([40, 36, 24, 24]);
     });
 });
