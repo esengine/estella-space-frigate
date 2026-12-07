@@ -45,6 +45,8 @@ const about = (axis: 'x' | 'y', angle: number): Quat => ({ x: 0, y: 0, z: 0, w: 
 
 export function createGunnery(app: App): (world: World, dt: number, sight: { from: Vec; way: Vec } | null, held: boolean) => void {
     let rigs: Rig[] | null = null;
+    // How each turret was last laid and lit (yaw, pitch, recoil, flash): one that has not moved is not written again.
+    const laid: Float64Array[] = [];
     let rocks: Entity[] = [];
     let bolts: Bolt[] = [];
     let bursts: Burst[] = [];
@@ -188,14 +190,25 @@ export function createGunnery(app: App): (world: World, dt: number, sight: { fro
             if (turret.bears) guns.bearing++;
             if (turret.onTarget && turret.loaded >= 1) guns.ready++;
             const back = GUNNERY.recoil * (turret.kick > 0.92 ? (1 - turret.kick) / 0.08 : Math.pow(turret.kick / 0.92, 1.6));
-            world.update(rig.turret, Transform, (t) => { t.rotation = mulQuat(rig.base, about('y', turret.yaw)); });
-            world.update(rig.guns, Transform, (t) => {
-                t.rotation = about('x', -turret.pitch);
-                t.position = { x: rig.pivot.x, y: rig.pivot.y - Math.sin(turret.pitch) * back, z: rig.pivot.z - Math.cos(turret.pitch) * back };
-            });
-            const glint = Math.max(0, (turret.flash - 0.7) / 0.3), glare = 0.001 + 1.6 * glint;
-            world.update(rig.muzzle, Transform, (t) => { t.scale = { x: glare, y: glare, z: glare * 2.6 }; });
-            world.update(rig.light, Light, (l) => { l.intensity = 11 * turret.flash * turret.flash; });
+            const was = (laid[i] ??= new Float64Array(4).fill(NaN));
+            if (was[0] !== turret.yaw) {
+                was[0] = turret.yaw;
+                world.update(rig.turret, Transform, (t) => { t.rotation = mulQuat(rig.base, about('y', turret.yaw)); });
+            }
+            if (was[1] !== turret.pitch || was[2] !== back) {
+                was[1] = turret.pitch;
+                was[2] = back;
+                world.update(rig.guns, Transform, (t) => {
+                    t.rotation = about('x', -turret.pitch);
+                    t.position = { x: rig.pivot.x, y: rig.pivot.y - Math.sin(turret.pitch) * back, z: rig.pivot.z - Math.cos(turret.pitch) * back };
+                });
+            }
+            if (was[3] !== turret.flash) {
+                was[3] = turret.flash;
+                const glint = Math.max(0, (turret.flash - 0.7) / 0.3), glare = 0.001 + 1.6 * glint;
+                world.update(rig.muzzle, Transform, (t) => { t.scale = { x: glare, y: glare, z: glare * 2.6 }; });
+                world.update(rig.light, Light, (l) => { l.intensity = 11 * turret.flash * turret.flash; });
+            }
         });
 
         const taps = guns.clicks + (held && !pressed ? 1 : 0);

@@ -37,10 +37,14 @@ for (const screen of SCREENS) {
     page.on('pageerror', (e) => errors.push(String(e).slice(0, 200)));
     if (level !== 'auto') await page.addInitScript((mode) => { try { localStorage.setItem('space-frigate:graphics', JSON.stringify({ mode, off: [] })); } catch { /* no storage */ } }, level);
     await slowCpu(page, rate);
+    // MINIGAME_LOAD_PROFILE keeps where the main thread was from opening the page to the helm.
+    const loading = process.env.MINIGAME_LOAD_PROFILE ? await page.context().newCDPSession(page) : null;
+    if (loading) { await loading.send('Profiler.enable'); await loading.send('Profiler.setSamplingInterval', { interval: 1000 }); await loading.send('Profiler.start'); }
     const began = Date.now();
     await page.goto(`http://127.0.0.1:${server.address().port}/`, { waitUntil: 'load', timeout: 300000 });
     const ready = await page.waitForFunction(() => globalThis.__spaceHud?.ready === true, null, { timeout: 600000, polling: 500 }).then(() => true, () => false);
     const loadedMs = Date.now() - began;
+    if (loading) { const { profile } = await loading.send('Profiler.stop'); await writeFile(path.join(out, 'minigame-profile-loading.json'), JSON.stringify({ profile })); }
     if (!ready) { console.log(JSON.stringify({ screen: tag, ready, errors: errors.slice(0, 6) })); await page.close(); continue; }
     // What is made after the helm is up (sounds and music from their recipes) is made on this thread behind the stand-in
     // host, which has no workers, where WeChat gives it one: the frames are timed once nothing is being made.

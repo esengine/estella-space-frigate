@@ -91,8 +91,8 @@ export function createImpacts(app: App): (world: World, dt: number, cruise: numb
                 }
                 nearest = Math.min(nearest, clearance(turnBack(helm.attitude, place), radius));
             }
-            t.position = place;
-            world.insert(rock, Transform, t);
+            // A rock that has not moved is where the engine has it already; one that has is edited in place.
+            if (place.x !== t.position.x || place.y !== t.position.y || place.z !== t.position.z) world.update(rock, Transform, (moved) => { moved.position = place; });
             seen[i] = { ...place };
         });
         ship.gap = nearest;

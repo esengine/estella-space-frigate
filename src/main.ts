@@ -56,6 +56,7 @@ const JETS = [
     { name: 'JetBowDown', turn: 'pitch', sign: 1, push: 'up' }, { name: 'JetSternUp', turn: 'pitch', sign: 1, push: 'down' }, { name: 'JetBowUp', turn: 'pitch', sign: -1, push: 'down' }, { name: 'JetSternDown', turn: 'pitch', sign: -1, push: 'up' },
     { name: 'JetPortDown', turn: 'roll', sign: 1, push: 'up' }, { name: 'JetStarboardUp', turn: 'roll', sign: 1, push: 'down' }, { name: 'JetPortUp', turn: 'roll', sign: -1, push: 'down' }, { name: 'JetStarboardDown', turn: 'roll', sign: -1, push: 'up' },
 ] as const;
+const JET_GAS = JETS.map((jet) => `${jet.name}Gas`);
 /** How hard the thrusters are seen to burn at the station's full pace. */
 const TUG_BURN = 0.8;
 const WAVE_SECONDS = 0.9;
@@ -253,6 +254,18 @@ let welcomed = 0;
             shown = system;
         };
 
+        // What this system last wrote under a name, as up to seven numbers. It is the only writer of what it asks about here, so
+        // a value that is the one already there is not written to the engine again: each write reads the component out and
+        // hands it back, which is most of what a frame of this system costs when nothing is changing.
+        const written = new Map<string, Float64Array>();
+        const fresh = (slot: string, a: number, b = 0, c = 0, d = 0, e = 0, f = 0, g = 0): boolean => {
+            let was = written.get(slot);
+            if (was && was[0] === a && was[1] === b && was[2] === c && was[3] === d && was[4] === e && was[5] === f && was[6] === g) return false;
+            if (!was) { was = new Float64Array(7); written.set(slot, was); }
+            was[0] = a; was[1] = b; was[2] = c; was[3] = d; was[4] = e; was[5] = f; was[6] = g;
+            return true;
+        };
+
         const get = (world: World, name: string): Entity => {
             const known = ids.get(name);
             if (known !== undefined) return known;
@@ -273,12 +286,14 @@ let welcomed = 0;
             else { const engine = { throttle, speed: ship.speed }; driveShip(engine, wanted, dt); throttle = engine.throttle; ship.speed = engine.speed; }
 
             for (const plume of PLUMES) {
-                const wide = plume.width * (0.8 + 0.2 * throttle);
-                world.update(get(world, plume.name), Transform, (t) => { t.scale = { x: wide, y: wide, z: plume.length * (0.22 + 1.05 * throttle) }; });
+                const wide = plume.width * (0.8 + 0.2 * throttle), long = plume.length * (0.22 + 1.05 * throttle);
+                if (fresh(plume.name, wide, long)) world.update(get(world, plume.name), Transform, (t) => { t.scale = { x: wide, y: wide, z: long }; });
             }
-            Material.setUniform(world.get(get(world, 'PlumeL'), MeshRenderer).material, 'u_strength', 0.25 + 1.5 * throttle * throttle);
-            Material.setUniform(world.get(get(world, 'PlumeLCore'), MeshRenderer).material, 'u_strength', 0.6 + 7 * throttle * throttle);
-            for (const name of GLOWS) world.update(get(world, name), Light, (l) => { l.intensity = 0.1 + 0.7 * throttle * throttle; });
+            if (fresh('plume strength', throttle)) {
+                Material.setUniform(world.get(get(world, 'PlumeL'), MeshRenderer).material, 'u_strength', 0.25 + 1.5 * throttle * throttle);
+                Material.setUniform(world.get(get(world, 'PlumeLCore'), MeshRenderer).material, 'u_strength', 0.6 + 7 * throttle * throttle);
+                for (const name of GLOWS) world.update(get(world, name), Light, (l) => { l.intensity = 0.1 + 0.7 * throttle * throttle; });
+            }
 
             const struck = (code: string): boolean => {
                 const now = input.isKeyDown(code), was = downs.get(code) ?? false;
@@ -585,12 +600,15 @@ let welcomed = 0;
             since = Math.min(since + dt, 60);
             const front = Math.min(since / WAVE_SECONDS, 4);
             const burst = get(world, 'GateFlash');
-            world.update(burst, Light, (l) => { l.intensity = 4 * flash + 2.4 * tunnel; });
-            for (const name of GATES) {
-                const field = world.get(get(world, `${name}Field`), MeshRenderer).material;
-                Material.setUniform(field, 'u_strength', 0.45 + 0.9 * flash);
-                Material.setUniform(field, 'u_front', front);
-                Material.setUniform(field, 'u_burst', front < 1.6 ? 2.6 * Math.exp(-since * 1.4) : 0);
+            if (fresh('GateFlash', Math.round((4 * flash + 2.4 * tunnel) * 250))) world.update(burst, Light, (l) => { l.intensity = 4 * flash + 2.4 * tunnel; });
+            // The flash dies away for ever by smaller and smaller amounts: the fields are told while it moves a five-hundredth.
+            if (fresh('gate fields', Math.round(flash * 500), front, front < 1.6 ? since : 0)) {
+                for (const name of GATES) {
+                    const field = world.get(get(world, `${name}Field`), MeshRenderer).material;
+                    Material.setUniform(field, 'u_strength', 0.45 + 0.9 * flash);
+                    Material.setUniform(field, 'u_front', front);
+                    Material.setUniform(field, 'u_burst', front < 1.6 ? 2.6 * Math.exp(-since * 1.4) : 0);
+                }
             }
             facts.flash = flash;
             facts.wave = front;
@@ -598,24 +616,31 @@ let welcomed = 0;
             const lift = clamp((ship.speed / TOP_SPEED - DUST.from) / (DUST.full - DUST.from), 0, 1), show = lift * lift * (3 - 2 * lift);
             const flow = dt > 0 ? past / dt : 0, stream = { x: -helm.forward.x * flow, y: -helm.forward.y * flow, z: -helm.forward.z * flow };
             const dust = get(world, 'SpeedDust');
-            world.update(dust, Transform, (t) => { t.position = { ...hull.position }; t.rotation = { ...hull.rotation }; });
-            world.update(dust, ParticleEmitter, (p) => {
-                p.rate = DUST.rate * show;
-                p.intensity = DUST.glow * show;
-                p.addedVelocityMin = stream;
-                p.addedVelocityMax = stream;
-            });
+            if (fresh('SpeedDust at', hull.position.x, hull.position.y, hull.position.z, hull.rotation.x, hull.rotation.y, hull.rotation.z, hull.rotation.w)) {
+                world.update(dust, Transform, (t) => { t.position = { ...hull.position }; t.rotation = { ...hull.rotation }; });
+            }
+            if (fresh('SpeedDust flow', show, stream.x, stream.y, stream.z)) {
+                world.update(dust, ParticleEmitter, (p) => {
+                    p.rate = DUST.rate * show;
+                    p.intensity = DUST.glow * show;
+                    p.addedVelocityMin = stream;
+                    p.addedVelocityMax = stream;
+                });
+            }
             facts.dust = show;
             facts.dustAlive = app.getResource(Particle).getAliveCount(dust);
 
             for (const lamp of STROBES) {
                 const lit = strobe(clock, lamp.every, lamp.flashes);
+                if (!fresh(lamp.name, lit)) continue;
                 const size = lamp.size * (0.04 + 0.96 * lit);
                 world.update(get(world, lamp.name), Transform, (t) => { t.scale = { x: size, y: size, z: size }; });
                 const glow = world.findEntityByName(`${lamp.name}Light`);
                 if (glow !== null) world.update(glow, Light, (l) => { l.intensity = 0.9 * lit; });
             }
-            for (const name of STEADY) world.update(get(world, `${name}Light`), Light, (l) => { l.intensity = 0.32 + 0.06 * Math.sin(clock * 2.1); });
+            // A slow swell a sixth of the lamp's light deep: written when it has moved a two-hundredth, which no eye tells from every frame.
+            const swell = Math.round((0.32 + 0.06 * Math.sin(clock * 2.1)) * 200) / 200;
+            if (fresh('steady lamps', swell)) for (const name of STEADY) world.update(get(world, `${name}Light`), Light, (l) => { l.intensity = swell; });
             facts.strobe = strobe(clock, STROBES[0].every, STROBES[0].flashes);
 
             // Carried by the station she is moved by her own thrusters, and they are seen at it: the ones whose gas goes the way
@@ -628,10 +653,10 @@ let welcomed = 0;
                 const want = clamp(helm.jets[jet.turn] * jet.sign + carried, 0, 1);
                 jets[i] = jets[i]! + (want - jets[i]!) * Math.min(1, dt * 14);
                 const burn = jets[i]! * (0.7 + 0.3 * Math.sin(clock * 53 + i * 1.7) * Math.sin(clock * 17 + i));
-                const wide = burn > 0.02 ? 0.5 + 0.3 * burn : 0.001;
-                world.update(get(world, jet.name), Transform, (t) => { t.scale = { x: wide, y: wide, z: burn > 0.02 ? 0.25 + 0.35 * burn : 0.001 }; });
-                const gas = get(world, `${jet.name}Gas`), rate = jets[i]! > 0.03 ? Math.round(70 + 260 * jets[i]!) : 0;
-                if (world.get(gas, ParticleEmitter).rate !== rate) world.update(gas, ParticleEmitter, (p) => { p.rate = rate; });
+                const wide = burn > 0.02 ? 0.5 + 0.3 * burn : 0.001, long = burn > 0.02 ? 0.25 + 0.35 * burn : 0.001;
+                if (fresh(jet.name, wide, long)) world.update(get(world, jet.name), Transform, (t) => { t.scale = { x: wide, y: wide, z: long }; });
+                const rate = jets[i]! > 0.03 ? Math.round(70 + 260 * jets[i]!) : 0;
+                if (fresh(JET_GAS[i]!, rate)) world.update(get(world, JET_GAS[i]!), ParticleEmitter, (p) => { p.rate = rate; });
             });
             facts.jets = `${helm.jets.yaw.toFixed(2)} ${helm.jets.pitch.toFixed(2)} ${helm.jets.roll.toFixed(2)}`;
             facts.jetsBurning = jets.filter((burn) => burn > 0.15).length;

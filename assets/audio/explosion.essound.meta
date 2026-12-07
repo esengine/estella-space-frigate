@@ -2,5 +2,7 @@
   "uuid": "9a6ddddf-9dac-5f19-8340-9ed056025b07",
   "version": "2.0",
   "type": "soundSource",
-  "importer": {}
+  "importer": {
+    "bake": "build"
+  }
 }
