@@ -852,6 +852,197 @@ def station_wing_source(bay):
     return station_finish(S, step, ['spar', 'house', 'arm', 'wall'], ['gear'], glows, 2048, big=16.0, small=6.0, seed=73 if bay else 59)
 
 
+# The dry dock she is shown in (src/showroom.ts): a hall about a berth, open at one end to the stars, built and finished as
+# the station is (plating in two sizes, its wear, the dark of its recesses) and there to be lit: lamps under its roof and its
+# walkways, a deck polished enough to mirror her, painted stores for the light to take colour from, and the sun coming in at
+# its mouth. HANGAR is the hall about the ship lying in it, whose keel is at -6 and whose mast at 23. It is five models, each
+# with a map of its own, so that a wall a camera stands beside has texels enough; the two side walls are one, turned about.
+HANGAR = dict(at=(0, 9000, 0), half=46, floor=-20, roof=40, back=-74, mouth=96)
+
+
+def hangar_sources():
+    h = HANGAR
+    DARK, STEEL, WINE, WARM, YELLOW = (STATION_TONES[k] for k in ('DARK', 'STEEL', 'WINE', 'WARM', 'YELLOW'))
+    # A hall's paint: the grey-green of a yard's walls, its frames a shade paler, a deck of polished steel.
+    PLATE, PALE, DECK = [0.115, 0.125, 0.122], [0.17, 0.178, 0.174], [0.34, 0.35, 0.37]
+    long, tall, wide = h['mouth'] - h['back'], h['roof'] - h['floor'], 2 * h['half']
+    half = long / 2
+
+    def maker():
+        S = []
+        def step(**k): S.append(k); return k
+        return S, step
+
+    def finish(S, step, plates, metal, glows, seed, drop, size=1024):
+        """The station's finish made for standing next to: the same plating in two sizes, wear and dark recesses, but finer and
+        quieter (what reads as weathering from a kilometre off is camouflage from ten metres), on paint a lamp does not bleach.
+        The faces nobody sees (the far side of a wall) are taken away first."""
+        if drop:
+            step(op='delete', faces=drop)
+        S[-1]['id'] = 'blockout'
+        src = {'version': 1, 'smoothAngle': 30, 'material': {'roughness': 0.55, 'metallic': 0, 'coat': 0.1, 'coatRoughness': 0.35, 'emissive': [5, 5, 5]}, 'steps': S}
+        step(op='paint', faces={'tag': metal}, color=[0.16, 0.165, 0.18], roughness=0.38, metallic=0.9)
+        for tag, glow in glows.items():
+            step(op='paint', faces=tag, glow=glow, roughness=0.1)
+        step(op='panels', faces={'tag': plates}, size=9.0, uneven=0.8, gap=0.3, height=[0.1, 0.4], bevel=0.14, tones=0.1, seed=seed, tag='plate')
+        S[-1]['id'] = 'dense'
+        T = dict(op='stain', texel=True)
+        A = {'tag': ['plate', 'plateSide', 'cargo']}
+        step(**T, faces=A, pattern='bumps', scale=22, octaves=5, threshold=0.5, softness=0.4, roughness=0.66, amount=0.5, seed=seed + 16)
+        step(**T, faces=A, pattern='bumps', scale=46, octaves=5, threshold=0.58, softness=0.25, color=[0.06, 0.058, 0.055], roughness=0.72, amount=0.3, seed=seed + 4)
+        step(**T, faces=A, pattern='bumps', scale=8, octaves=5, stretch=[1, 9, 1], threshold=0.64, softness=0.14, color=[0.045, 0.042, 0.04], roughness=0.82, amount=0.3, seed=seed + 36)
+        step(**T, faces=A, where='edges', reach=0.3, pattern='bumps', scale=2.2, octaves=5, fray=0.8, threshold=0.62, softness=0.1, color=[0.24, 0.24, 0.235], roughness=0.5, amount=0.25, seed=seed + 2)
+        step(**T, faces={'tag': ['plate', 'plateSide', *metal]}, where='edges', reach=0.22, pattern='bumps', scale=1.1, octaves=4, fray=1, threshold=0.8, softness=0.04, color=[0.3, 0.3, 0.31], roughness=0.3, metallic=0.9, seed=seed + 3)
+        step(**T, faces='plate', pattern='scratches', scale=11, width=0.01, threshold=0.5, softness=0.3, color=[0.4, 0.4, 0.4], roughness=0.3, amount=0.25, seed=seed + 1)
+        step(**T, faces={'not': {'tag': list(glows)}}, where='cavity', reach=0.9, threshold=0.3, softness=0.12, color=[0.012, 0.011, 0.01], roughness=0.95, metallic=0, amount=0.9)
+        step(op='decimate', **{'from': 'blockout'}, ratio=1)
+        src['normalBake'] = {'from': 'dense', 'size': size, 'distance': 1.5, 'color': True, 'surface': True, 'occlusion': {'samples': 25, 'size': 512, 'reach': 8.0}}
+        return src
+
+    # A side wall, its inner face at x = 0 and the hall on its -x side: ribs, a walkway with its rail and the lamps under it,
+    # a run of pipes and a tray of cable above that, louvres low down.
+    S, step = maker()
+    step(op='box', size=[4, tall, long], at=[2, (h['roof'] + h['floor']) / 2, 0], tag='wall', color=PLATE)
+    step(op='box', size=[2.4, 6, long], at=[-1.2, h['floor'] + 3, 0], tag='skirt', color=DARK)
+    step(op='box', size=[1.2, 4.5, long], at=[-0.6, h['roof'] - 4, 0], tag='band', color=WINE)
+    bays = [z for z in range(int(-half) + 15, int(half), 28)]
+    for z in bays:
+        step(op='box', size=[3, tall, 4], at=[-1.5, (h['roof'] + h['floor']) / 2, z], tag='rib', color=PALE)
+        step(op='box', size=[7, 3.6, 1.2], at=[-3.5, 9.8, z], tag='gear', color=DARK)
+        step(op='box', size=[2.6, 1.2, 5.2], at=[-1.3, 26.5, z], tag='gear', color=DARK)
+    step(op='box', size=[8, 0.8, long - 20], at=[-4, 12, 0], tag='gear', color=DARK)
+    for y in (14.3, 16.6):
+        step(op='loft', path=[[-7.8, y, -half + 10], [-7.8, y, half - 10]], section={'radius': 0.32}, sides=6, tag='gear', color=DARK)
+    for z in range(int(-half) + 12, int(half) - 10, 14):
+        step(op='box', size=[0.5, 4.6, 0.5], at=[-7.8, 14.4, z], tag='gear', color=DARK)
+    for y, r in ((24, 1.0), (26.6, 0.8), (29, 1.1)):
+        step(op='loft', path=[[-1.5, y, -half + 2], [-1.5, y, half - 2]], section={'radius': r}, sides=8, tag='pipe', color=STEEL)
+    step(op='box', size=[2.2, 0.6, long - 6], at=[-1.3, 33, 0], tag='gear', color=DARK)
+    for a, b in zip(bays, bays[1:]):
+        mid = (a + b) / 2
+        step(op='box', size=[3.2, 0.5, 9], at=[-4, 11.35, mid], tag='lamp', color=WARM)
+        step(op='box', size=[0.7, 6, 12], at=[-0.35, -7, mid], tag='vent', color=DARK)
+        step(op='box', size=[0.5, 9, 14], at=[-0.25, 2, mid], tag='hatch', color=STEEL)
+    models = {'hangar-wall': finish(S, step, ['wall', 'rib', 'hatch'], ['gear', 'pipe', 'vent', 'skirt'], {'lamp': 1.0}, 211, {'tag': 'wall', 'facing': '+x', 'tolerance': 10}, 2048)}
+
+    # The roof, its underside at y = 0: girders across, the crane's rails along, ducts, and the lamps in their housings.
+    S, step = maker()
+    step(op='box', size=[wide + 8, 4, long], at=[0, 2, 0], tag='wall', color=PLATE)
+    for z in bays:
+        step(op='box', size=[wide, 5, 3], at=[0, -2.5, z], tag='rib', color=PALE)
+    for x in (-30, 30):
+        step(op='box', size=[2.6, 3, long - 4], at=[x, -1.5, 0], tag='gear', color=DARK)
+        step(op='loft', path=[[x * 1.36, -3.4, -half + 3], [x * 1.36, -3.4, half - 3]], section={'radius': 2.2}, sides=10, tag='pipe', color=STEEL)
+    for z in (-56, 0, 56):
+        for x in (-20, 20):
+            step(op='box', size=[22, 1.6, 5.2], at=[x, -5.8, z], tag='house', color=PALE)
+            step(op='box', size=[20, 0.4, 3.4], at=[x, -6.7, z], tag='lamp', color=WARM)
+            for dx in (-9, 9):
+                step(op='box', size=[0.6, 5, 0.6], at=[x + dx, -2.5, z], tag='gear', color=DARK)
+    models['hangar-roof'] = finish(S, step, ['wall', 'rib', 'house'], ['gear', 'pipe'], {'lamp': 1.0}, 223, {'tag': 'wall', 'facing': '+y', 'tolerance': 10})
+
+    # The back wall, its inner face at z = 0: the great door of the yard behind, and the gallery the dock is run from.
+    S, step = maker()
+    step(op='box', size=[wide + 8, tall, 4], at=[0, (h['roof'] + h['floor']) / 2, -2], tag='wall', color=PLATE)
+    for x in (-33, 33):
+        step(op='box', size=[4, tall, 3], at=[x, (h['roof'] + h['floor']) / 2, 1.5], tag='rib', color=PALE)
+    step(op='box', size=[66, 3, 2.4], at=[0, h['floor'] + 47.5, 1.2], tag='rib', color=PALE)
+    for x in (-15.6, 15.6):
+        step(op='box', size=[30.6, 45, 1.4], at=[x, h['floor'] + 23, 0.7], tag='door', color=STEEL)
+        for y in (h['floor'] + 9, h['floor'] + 23, h['floor'] + 37):
+            step(op='box', size=[26, 1.4, 0.6], at=[x, y, 1.6], tag='gear', color=DARK)
+    step(op='box', size=[1.2, 45, 1.8], at=[0, h['floor'] + 23, 1.0], tag='hazard', color=YELLOW)
+    step(op='box', size=[64, 9, 7], at=[0, 31, 3.5], tag='house', color=PALE)
+    step(op='box', size=[56, 3.2, 0.6], at=[0, 31.4, 7.2], tag='port', color=WARM)
+    for x in (-40, 40):
+        step(op='box', size=[4, 10, 2], at=[x, 4, 1], tag='gear', color=DARK)
+        step(op='box', size=[1.6, 1.6, 0.8], at=[x, 12, 1.4], tag='lamp', color=[1.0, 0.1, 0.05])
+    models['hangar-back'] = finish(S, step, ['wall', 'rib', 'house', 'door'], ['gear'], {'lamp': 1.0, 'port': 0.5}, 227, {'tag': 'wall', 'facing': '-z', 'tolerance': 10})
+
+    # What stands in the hall, about the ship: the crane over her, the blocks under her, the frame of the mouth, and the
+    # stores and gear of a working yard.
+    S, step = maker()
+    rnd = random.Random(239)
+    step(op='box', size=[66, 4, 6], at=[0, h['roof'] - 6, 8], tag='crane', color=YELLOW)
+    for x in (-30, 30):
+        step(op='box', size=[5, 5, 11], at=[x, h['roof'] - 5, 8], tag='gear', color=DARK)
+    step(op='box', size=[10, 6, 9], at=[14, h['roof'] - 10, 8], tag='gear', color=DARK)
+    step(op='loft', path=[[14, h['roof'] - 13, 8], [14, 26, 8]], section={'radius': 0.35}, sides=6, tag='gear', color=DARK)
+    step(op='box', size=[4, 3, 4], at=[14, 24.5, 8], tag='crane', color=YELLOW)
+    # The trolley's warning lamps: with nothing on it that glows a model has no map to say where it does, and glows all over.
+    for dx in (-4, 4):
+        step(op='box', size=[1, 1, 1], at=[14 + dx, h['roof'] - 13.5, 8], tag='lamp', color=[1.0, 0.1, 0.05])
+    for z in (-28, 0, 28):
+        step(op='box', size=[30, 1.6, 7], at=[0, -7, z], tag='arm', color=PLATE)
+        for x in (-11, 11):
+            step(op='box', size=[5, 12.2, 7], at=[x, -13.9, z], tag='arm', color=PLATE)
+            step(op='box', size=[9, 1, 11], at=[x, h['floor'] + 0.5, z], tag='gear', color=DARK)
+    for side in (-1, 1):
+        step(op='box', size=[8, tall, 6], at=[side * (h['half'] - 4), (h['roof'] + h['floor']) / 2, h['mouth'] - 3], tag='frame', color=PALE)
+        for k in range(8):
+            step(op='box', size=[8.4, 3.2, 6.4], at=[side * (h['half'] - 4), h['floor'] + 4 + k * 6.4, h['mouth'] - 3], tag='hazard', color=YELLOW if k % 2 == 0 else DARK)
+        step(op='box', size=[3, 3, 3], at=[side * (h['half'] - 9.5), 24, h['mouth'] - 3], tag='gear', color=DARK)
+    step(op='box', size=[wide, 7, 6], at=[0, h['roof'] - 3.5, h['mouth'] - 3], tag='frame', color=PALE)
+    # Stores: containers stacked along the port wall and by the door, drums, a tender's cart, a ladder to the walkway.
+    paints = [[0.5, 0.06, 0.04], [0.06, 0.16, 0.45], [0.06, 0.34, 0.13], [0.6, 0.36, 0.04], [0.55, 0.55, 0.52]]
+    for i, (x, z, up) in enumerate([(-34, -58, 0), (-34, -58, 1), (-34, -34, 0), (-34, -10, 0), (-34, -10, 1), (33, -60, 0), (33, -46, 0), (33, -53, 1), (-33, 62, 0)]):
+        size = [9, 8, 20] if abs(x) > 33.5 or z > 0 else [10, 8, 12]
+        tone = paints[i % len(paints)]
+        step(op='box', size=size, at=[x, h['floor'] + 4 + up * 8, z], tag='cargo', color=tone)
+        # Its sides are pressed into ribs, as a container's are, and it has a frame of its own colour, darker.
+        for k in range(int(size[2] // 1.6)):
+            step(op='box', size=[size[0] + 0.5, size[1] - 1.2, 0.7], at=[x, h['floor'] + 4 + up * 8, z - size[2] / 2 + 1.1 + k * 1.6], tag='cargo', color=[c * 0.82 for c in tone])
+        for dz in (-size[2] / 2 + 0.3, size[2] / 2 - 0.3):
+            step(op='box', size=[size[0] + 0.7, size[1] + 0.3, 0.6], at=[x, h['floor'] + 4 + up * 8, z + dz], tag='cargo', color=[c * 0.6 for c in tone])
+    for i in range(7):
+        step(op='cylinder', radius=1.5, height=4.4, sides=12, at=[26 + rnd.uniform(-3, 3) + (i % 3) * 3.4, h['floor'] + 2.2, 20 + (i // 3) * 3.6], tag='drum', color=paints[(i * 2) % len(paints)])
+    step(op='box', size=[7, 2.4, 12], at=[-22, h['floor'] + 2.6, 40], tag='gear', color=DARK)
+    step(op='box', size=[5, 3, 5], at=[-22, h['floor'] + 5.2, 37], tag='cargo', color=YELLOW)
+    for x in (-25, -19):
+        for z in (35.5, 44.5):
+            step(op='cylinder', radius=1.1, height=1.2, sides=10, at=[x, h['floor'] + 1.1, z], tag='gear', color=DARK)
+    for x in (h['half'] - 9.2, h['half'] - 6.8):
+        step(op='box', size=[0.4, 32, 0.4], at=[x, h['floor'] + 16, -66], tag='gear', color=DARK)
+    for k in range(15):
+        step(op='box', size=[2.4, 0.3, 0.3], at=[h['half'] - 8, h['floor'] + 2 + k * 2.1, -66], tag='gear', color=DARK)
+    models['hangar-gear'] = finish(S, step, ['arm', 'frame'], ['gear', 'drum'], {'lamp': 1.0}, 239, None, 2048)
+
+    # The deck, its top at y = 0: plated flat and polished, with the lines she is brought in along. A finish of its own:
+    # what the station's wear would do to a wall would leave a floor nothing to mirror with.
+    S, step = maker()
+    step(op='box', size=[wide + 8, 4, long], at=[0, -2, 0], tag='deck', color=DECK)
+    for x in (-24, 0, 24):
+        step(op='box', size=[0.9, 0.1, long - 30], at=[x, 0.05, -4], tag='mark', color=WARM)
+    for z in (half - 26, half - 20):
+        step(op='box', size=[wide - 10, 0.1, 1.2], at=[0, 0.05, z], tag='mark', color=YELLOW)
+    for x, z in [(-38, -30), (38, -30), (-38, 30), (38, 30), (0, -64)]:
+        step(op='box', size=[6, 0.12, 6], at=[x, 0.06, z], tag='grate', color=DARK)
+    step(op='delete', faces={'tag': 'deck', 'facing': '-y', 'tolerance': 10})
+    S[-1]['id'] = 'blockout'
+    # A metal mirrors as much as its own colour is bright: polished steel, not black paint, or the deck shows a thirtieth of her.
+    step(op='paint', faces='deck', roughness=0.05, metallic=1.0)
+    step(op='paint', faces='grate', roughness=0.7, metallic=0.9)
+    step(op='paint', faces='mark', glow=0.06, roughness=0.3)
+    step(op='panels', faces='deck', size=11.0, uneven=0.55, gap=0.16, height=[0.02, 0.05], bevel=0.03, tones=0.1, seed=251, tag='plate')
+    S[-1]['id'] = 'dense'
+    T = dict(op='stain', texel=True)
+    step(**T, faces='plate', pattern='bumps', scale=40, octaves=4, threshold=0.55, softness=0.3, roughness=0.16, amount=0.5, seed=253)
+    step(**T, faces='plate', pattern='scratches', scale=14, width=0.01, threshold=0.5, softness=0.3, color=[0.3, 0.3, 0.31], roughness=0.3, amount=0.35, seed=257)
+    step(**T, faces={'tag': ['plate', 'plateSide']}, where='cavity', reach=0.5, threshold=0.3, softness=0.12, color=[0.01, 0.01, 0.01], roughness=0.9, metallic=0, amount=0.9)
+    step(op='decimate', **{'from': 'blockout'}, ratio=1)
+    models['hangar-deck'] = {'version': 1, 'smoothAngle': 30, 'material': {'roughness': 0.2, 'metallic': 0.7, 'emissive': [5, 5, 5]}, 'steps': S,
+                             'normalBake': {'from': 'dense', 'size': 1024, 'distance': 1.0, 'color': True, 'surface': True, 'occlusion': {'samples': 16, 'size': 256, 'reach': 4.0}}}
+    # The hall's casing, seen from outside and standing in the sun's way: its walls are drawn from inside only, and with nothing
+    # behind them the sun came through. Plain boxes a little outside them, the mouth left open.
+    case = [{'op': 'box', 'size': size, 'at': at, 'tag': 'case', 'color': [0.12, 0.125, 0.13]} for size, at in [
+        ([wide + 16, 3, long + 8], [0, h['roof'] + 6, (h['mouth'] + h['back']) / 2]), ([wide + 16, 3, long + 8], [0, h['floor'] - 6, (h['mouth'] + h['back']) / 2]),
+        ([3, tall + 14, long + 8], [h['half'] + 6.5, (h['roof'] + h['floor']) / 2, (h['mouth'] + h['back']) / 2]), ([3, tall + 14, long + 8], [-h['half'] - 6.5, (h['roof'] + h['floor']) / 2, (h['mouth'] + h['back']) / 2]),
+        ([wide + 16, tall + 14, 3], [0, (h['roof'] + h['floor']) / 2, h['back'] - 6.5]),
+    ]]
+    models['hangar-case'] = {'version': 1, 'smoothAngle': 30, 'material': {'roughness': 0.8, 'metallic': 0.2}, 'steps': case}
+    return models
+
+
 SMALL = {
     'flare': {'version': 1, 'smoothAngle': 80, 'steps': [{'op': 'sphere', 'radius': 1, 'rings': 8, 'sides': 12, 'tag': 'flare', 'color': [1, 1, 1]}]},
     'jet': {'version': 1, 'smoothAngle': 80,
@@ -882,6 +1073,7 @@ SMALL = {
                   {'op': 'fracture', 'pieces': 14, 'seed': seed + 11, 'color': [round(c * 1.6, 4) for c in tone]},
               ]}
        for name, seed, squash, tone in [('rock-a', 3, [1.35, 0.85, 1.0], [0.2, 0.185, 0.17]), ('rock-b', 17, [0.9, 1.1, 1.3], [0.17, 0.165, 0.16]), ('rock-c', 29, [1.1, 0.7, 0.8], [0.23, 0.2, 0.17])]},
+    **hangar_sources(),
     'plume': {'version': 1, 'smoothAngle': 80,
               'steps': [{'op': 'lathe', 'axis': 'z', 'profile': [[0.0, 0.0], [0.62, 0.0], [0.78, -0.6], [0.5, -3.2], [0.16, -7.5], [0.0, -11.0]], 'sides': 32, 'curve': 3, 'tag': 'plume', 'color': [1, 1, 1]}]},
 }
@@ -1154,6 +1346,47 @@ def make_scene():
         lamp = add(name, [transform(at, None, (size,) * 3), mesh('flare', f'assets/materials/flare-{tint}.esmaterial', None, False, False, True, False)], ship)
         add(name + 'Light', [transform(), {'type': 'Light', 'data': {'type': 0, 'color': dict(zip('rgb', FLARES[tint]), a=1), 'intensity': 0.5, 'radius': 9, 'enabled': True, 'meshShadows': False}}], lamp)
     add('Warp', [transform((0, 0, 0), None, (0.001,) * 3), mesh('warp', 'assets/materials/warp.esmaterial', None, False, False, False, False, LAYERS['tunnel'])], ship)
+    # The dry dock (src/showroom.ts), far above the field: the hall in its five parts, a frigate lying in it, its lamps, and what
+    # the picture is given only while the camera is inside. It is switched off as a whole until she is shown there.
+    h = HANGAR
+    mid = (h['mouth'] + h['back']) / 2
+    part = lambda name: mesh(name, f'assets/models/{name}.esmaterial', f'assets/models/{name}_color.png')
+    dock = add('Hangar', [transform(h['at'])])
+    add('HangarWallStarboard', [transform((h['half'], 0, mid)), part('hangar-wall')], dock)
+    add('HangarWallPort', [transform((-h['half'], 0, mid), {'x': 0, 'y': 1, 'z': 0, 'w': 0}), part('hangar-wall')], dock)
+    add('HangarRoof', [transform((0, h['roof'], mid)), part('hangar-roof')], dock)
+    add('HangarBack', [transform((0, 0, h['back'])), part('hangar-back')], dock)
+    # The deck is a mirror: what stands on it is drawn again from under it (a planar reflection), which a polished floor among
+    # pylons and stores wants; rays through the screen's own depth lose themselves behind every one of them.
+    add('HangarDeck', [transform((0, h['floor'], mid)), part('hangar-deck'),
+                       {'type': 'PlanarReflection', 'data': {'axis': 1, 'clipOffset': 0.05, 'quality': 1, 'resolutionScale': 1, 'maxSize': 2048, 'update': 0, 'enabled': True}}], dock)
+    add('HangarGear', [transform(), part('hangar-gear')], dock)
+    add('HangarCase', [transform(), mesh('hangar-case', 'assets/models/hangar-case.esmaterial')], dock)
+    berth = add('HangarShip', [transform()], dock)
+    lying = add('HangarHull', [transform(), mesh('frigate', 'assets/models/frigate.esmaterial', 'assets/models/frigate_color.png')], berth)
+    add('HangarHullAft', [transform(), mesh('frigate-aft', 'assets/models/frigate-aft.esmaterial', 'assets/models/frigate-aft_color.png')], lying)
+    for key, x, z, side in TURRETS:
+        seat = (x, mount_height(x, z, side) + TURRET_SEAT * side, z)
+        seated = add(f'HangarTurret{key}', [transform(seat, {'x': 0, 'y': 0, 'z': 1, 'w': 0} if side < 0 else None, (TURRET_SCALE,) * 3), mesh('turret', 'assets/models/turret.esmaterial', 'assets/models/turret_color.png')], berth)
+        add(f'HangarGuns{key}', [transform(TRUNNION), mesh('guns', 'assets/models/guns.esmaterial', 'assets/models/guns_color.png')], seated)
+    lamp = lambda color, power, reach, shadows=False: {'type': 'Light', 'data': {'type': 0, 'color': dict(zip('rgb', color), a=1), 'intensity': power, 'radius': reach, 'enabled': True, 'meshShadows': shadows}}
+    # A lamp under each housing of the roof (the two over her midships cast her shadow), and a dimmer one under each walkway.
+    for i, (x, z) in enumerate([(x, mid + z) for z in (-56, 0, 56) for x in (-20, 20)]):
+        add(f'HangarLamp{i}', [transform((x, h['roof'] - 9, z)), lamp((1.0, 0.9, 0.74), 0.1, 90, (i % 2 == 0) == (z == mid))], dock)
+    # Under the starboard walkway only: the port side of the hall is left to what the sun and the deck send it.
+    for i, (x, z) in enumerate([(h['half'] - 5, mid + z) for z in (-42, 14, 70)]):
+        add(f'HangarWalkLamp{i}', [transform((x, 9.5, z)), lamp((1.0, 0.82, 0.6), 0.1, 32)], dock)
+    for i, x in enumerate((-36.5, 36.5)):
+        add(f'HangarBeacon{i}', [transform((x, 24, h['mouth'] - 7)), lamp((1.0, 0.42, 0.06), 0, 70)], dock)
+        add(f'HangarBeaconGlass{i}', [transform((x, 24, h['mouth'] - 5.6), None, (1.5, 1.5, 1.5)), mesh('flare', 'assets/materials/flare-bolt.esmaterial', None, False, False, True, False)], dock)
+    add('HangarWorkLight', [transform((0, -2, -58)), lamp((0.42, 0.66, 1.0), 0.3, 48)], dock)
+    add('HangarLook', [transform((0, (h['roof'] + h['floor']) / 2, mid)), {'type': 'PostProcessVolume', 'data': {
+        'isGlobal': False, 'shape': 'box', 'size': v3((h['half'] + 30, (h['roof'] - h['floor']) / 2 + 30, (h['mouth'] - h['back']) / 2 + 160)), 'blendDistance': 0, 'weight': 1, 'priority': 10,
+        'effects': [
+            {'type': 'contactShadows', 'enabled': True, 'uniforms': {'u_intensity': 0.7, 'u_length': 10, 'u_thickness': 2, 'u_fadeStart': 300, 'u_fadeEnd': 600}},
+            {'type': 'ssgi', 'enabled': True, 'uniforms': {'u_intensity': 1.6, 'u_radius': 90, 'u_thickness': 8, 'u_maxBounce': 4}},
+            {'type': 'localExposure', 'enabled': True, 'uniforms': {'u_highlightContrast': 0.55, 'u_shadowContrast': 0.6, 'u_detail': 1.0}},
+        ]}}], dock)
     add('GateFlash', [transform(), {'type': 'Light', 'data': {'type': 0, 'color': {'r': 0.55, 'g': 0.78, 'b': 1.0, 'a': 1}, 'intensity': 0, 'radius': 320, 'enabled': True, 'meshShadows': False}}])
     add('SpeedDust', [transform(), emitter(**SPEED_DUST)])
     rocks = random.Random(47)

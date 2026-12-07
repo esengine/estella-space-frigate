@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "type": "material",
+  "shader": "builtin:model",
+  "blendMode": 9,
+  "depthTest": true,
+  "depthWrite": true,
+  "cull": 0,
+  "properties": {
+    "u_emissive": {
+      "r": 5,
+      "g": 5,
+      "b": 5,
+      "a": 1
+    },
+    "u_emissiveMap": "hangar-deck_color.png",
+    "u_emissiveMask": 1,
+    "u_normalMap": "hangar-deck_normal.png",
+    "u_occlusionMap": "hangar-deck_surface.png",
+    "u_occlusionStrength": 1,
+    "u_metallicRoughnessMap": "hangar-deck_surface.png",
+    "u_roughness": 1,
+    "u_metallic": 1
+  }
+}

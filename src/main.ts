@@ -20,6 +20,7 @@ import { WORLD_MAP, mapSeaLevel, worldMapMaker, type PlanetSpec } from './planet
 import { DIRECTOR, director, handOver, stepDirector, type Rig } from './director';
 import { pendingShaders } from './shaders';
 import { graphics } from './hudSettings';
+import { createShowroom, dockOpen, showroom } from './showroom';
 import { KINDS, galaxy, ringSun, systemAt, voyageSeed } from './worlds';
 import { readyKind, showKind } from './planetKinds';
 
@@ -120,6 +121,7 @@ let welcomed = 0;
         const gunnery = createGunnery(app);
         const impacts = createImpacts(app);
         const raiders = createRaiders(app);
+        const dock = createShowroom(app.world);
         const parked = new Map<Entity, { x: number; y: number; z: number }>();
         const spaceOnly = (world: World): Entity[] => {
             const out: Entity[] = [];
@@ -392,6 +394,14 @@ let welcomed = 0;
                     cam.position = { x: at[0]!, y: at[1]!, z: at[2]! };
                     cam.rotation = lookRotation(at, to);
                 }
+            }
+            // Shown in the dry dock, the camera is the dock's: it goes round her there, far above where she sails.
+            const docked = dock(dt, struck('KeyY') || showroom.asked, dockOpen(online.enabled));
+            showroom.asked = false;
+            if (docked) {
+                staged = docked;
+                cam.position = { x: docked.eye[0], y: docked.eye[1], z: docked.eye[2] };
+                cam.rotation = lookRotation(docked.eye, docked.target);
             }
             // Where the camera is this frame in the sector's own coordinates, whoever placed it.
             facts.camX = (online.enabled ? online.pos[0] : 0) + cam.position.x; facts.camY = (online.enabled ? online.pos[1] : 0) + cam.position.y; facts.camZ = (online.enabled ? online.pos[2] : 0) + cam.position.z;

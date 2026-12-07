@@ -1,0 +1,8 @@
+{
+  "uuid": "eb643752-9464-42ab-8a52-177ed5749932",
+  "version": "2.0",
+  "type": "modeling",
+  "importer": {
+    "bake": "load"
+  }
+}

@@ -342,7 +342,7 @@
     163,
     165,
     167,
-    247
+    283
    ],
    "visible": true,
    "components": [
@@ -9763,6 +9763,1429 @@
   },
   {
    "id": 168,
+   "name": "Hangar",
+   "parent": null,
+   "children": [
+    169,
+    170,
+    171,
+    172,
+    173,
+    174,
+    175,
+    176,
+    189,
+    190,
+    191,
+    192,
+    193,
+    194,
+    195,
+    196,
+    197,
+    198,
+    199,
+    200,
+    201,
+    202,
+    203
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 9000,
+       "z": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 169,
+   "name": "HangarWallStarboard",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 46,
+       "y": 0,
+       "z": 11.0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/hangar-wall.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/hangar-wall.esmaterial",
+      "texture": "assets/models/hangar-wall_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 170,
+   "name": "HangarWallPort",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -46,
+       "y": 0,
+       "z": 11.0
+      },
+      "rotation": {
+       "x": 0,
+       "y": 1,
+       "z": 0,
+       "w": 0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/hangar-wall.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/hangar-wall.esmaterial",
+      "texture": "assets/models/hangar-wall_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 171,
+   "name": "HangarRoof",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 40,
+       "z": 11.0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/hangar-roof.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/hangar-roof.esmaterial",
+      "texture": "assets/models/hangar-roof_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 172,
+   "name": "HangarBack",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": -74
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/hangar-back.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/hangar-back.esmaterial",
+      "texture": "assets/models/hangar-back_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 173,
+   "name": "HangarDeck",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": -20,
+       "z": 11.0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/hangar-deck.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/hangar-deck.esmaterial",
+      "texture": "assets/models/hangar-deck_color.png"
+     }
+    },
+    {
+     "type": "PlanarReflection",
+     "data": {
+      "axis": 1,
+      "clipOffset": 0.05,
+      "quality": 1,
+      "resolutionScale": 1,
+      "maxSize": 2048,
+      "update": 0,
+      "enabled": true
+     }
+    }
+   ]
+  },
+  {
+   "id": 174,
+   "name": "HangarGear",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/hangar-gear.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/hangar-gear.esmaterial",
+      "texture": "assets/models/hangar-gear_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 175,
+   "name": "HangarCase",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/hangar-case.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/hangar-case.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 176,
+   "name": "HangarShip",
+   "parent": 168,
+   "children": [
+    177,
+    179,
+    181,
+    183,
+    185,
+    187
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 177,
+   "name": "HangarHull",
+   "parent": 176,
+   "children": [
+    178
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/frigate.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/frigate.esmaterial",
+      "texture": "assets/models/frigate_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 178,
+   "name": "HangarHullAft",
+   "parent": 177,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/frigate-aft.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/frigate-aft.esmaterial",
+      "texture": "assets/models/frigate-aft_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 179,
+   "name": "HangarTurretA",
+   "parent": 176,
+   "children": [
+    180
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 3.0999999999999996,
+       "z": 27
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 180,
+   "name": "HangarGunsA",
+   "parent": 179,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "name": "HangarTurretB",
+   "parent": 176,
+   "children": [
+    182
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 4.3999999999999995,
+       "z": 13
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "name": "HangarGunsB",
+   "parent": 181,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "name": "HangarTurretP",
+   "parent": 176,
+   "children": [
+    184
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 6.6,
+       "y": 6.390909090909091,
+       "z": -12
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 184,
+   "name": "HangarGunsP",
+   "parent": 183,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 185,
+   "name": "HangarTurretS",
+   "parent": 176,
+   "children": [
+    186
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -6.6,
+       "y": 6.390909090909091,
+       "z": -12
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 186,
+   "name": "HangarGunsS",
+   "parent": 185,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "name": "HangarTurretV",
+   "parent": 176,
+   "children": [
+    188
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": -5.428571428571428,
+       "z": 10
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 1,
+       "w": 0
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 188,
+   "name": "HangarGunsV",
+   "parent": 187,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 189,
+   "name": "HangarLamp0",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -20,
+       "y": 31,
+       "z": -45.0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.9,
+       "b": 0.74,
+       "a": 1
+      },
+      "intensity": 0.1,
+      "radius": 90,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 190,
+   "name": "HangarLamp1",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 20,
+       "y": 31,
+       "z": -45.0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.9,
+       "b": 0.74,
+       "a": 1
+      },
+      "intensity": 0.1,
+      "radius": 90,
+      "enabled": true,
+      "meshShadows": true
+     }
+    }
+   ]
+  },
+  {
+   "id": 191,
+   "name": "HangarLamp2",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -20,
+       "y": 31,
+       "z": 11.0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.9,
+       "b": 0.74,
+       "a": 1
+      },
+      "intensity": 0.1,
+      "radius": 90,
+      "enabled": true,
+      "meshShadows": true
+     }
+    }
+   ]
+  },
+  {
+   "id": 192,
+   "name": "HangarLamp3",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 20,
+       "y": 31,
+       "z": 11.0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.9,
+       "b": 0.74,
+       "a": 1
+      },
+      "intensity": 0.1,
+      "radius": 90,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 193,
+   "name": "HangarLamp4",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -20,
+       "y": 31,
+       "z": 67.0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.9,
+       "b": 0.74,
+       "a": 1
+      },
+      "intensity": 0.1,
+      "radius": 90,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 194,
+   "name": "HangarLamp5",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 20,
+       "y": 31,
+       "z": 67.0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.9,
+       "b": 0.74,
+       "a": 1
+      },
+      "intensity": 0.1,
+      "radius": 90,
+      "enabled": true,
+      "meshShadows": true
+     }
+    }
+   ]
+  },
+  {
+   "id": 195,
+   "name": "HangarWalkLamp0",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 41,
+       "y": 9.5,
+       "z": -31.0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.82,
+       "b": 0.6,
+       "a": 1
+      },
+      "intensity": 0.1,
+      "radius": 32,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 196,
+   "name": "HangarWalkLamp1",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 41,
+       "y": 9.5,
+       "z": 25.0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.82,
+       "b": 0.6,
+       "a": 1
+      },
+      "intensity": 0.1,
+      "radius": 32,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 197,
+   "name": "HangarWalkLamp2",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 41,
+       "y": 9.5,
+       "z": 81.0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.82,
+       "b": 0.6,
+       "a": 1
+      },
+      "intensity": 0.1,
+      "radius": 32,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 198,
+   "name": "HangarBeacon0",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -36.5,
+       "y": 24,
+       "z": 89
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.42,
+       "b": 0.06,
+       "a": 1
+      },
+      "intensity": 0,
+      "radius": 70,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 199,
+   "name": "HangarBeaconGlass0",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -36.5,
+       "y": 24,
+       "z": 90.4
+      },
+      "scale": {
+       "x": 1.5,
+       "y": 1.5,
+       "z": 1.5
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/flare.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": false,
+      "opaque": false,
+      "cullBackfaces": true,
+      "castShadows": false,
+      "layer": 2,
+      "material": "assets/materials/flare-bolt.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 200,
+   "name": "HangarBeacon1",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 36.5,
+       "y": 24,
+       "z": 89
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.42,
+       "b": 0.06,
+       "a": 1
+      },
+      "intensity": 0,
+      "radius": 70,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 201,
+   "name": "HangarBeaconGlass1",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 36.5,
+       "y": 24,
+       "z": 90.4
+      },
+      "scale": {
+       "x": 1.5,
+       "y": 1.5,
+       "z": 1.5
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/flare.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": false,
+      "opaque": false,
+      "cullBackfaces": true,
+      "castShadows": false,
+      "layer": 2,
+      "material": "assets/materials/flare-bolt.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 202,
+   "name": "HangarWorkLight",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": -2,
+       "z": -58
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 0.42,
+       "g": 0.66,
+       "b": 1.0,
+       "a": 1
+      },
+      "intensity": 0.3,
+      "radius": 48,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "name": "HangarLook",
+   "parent": 168,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 10.0,
+       "z": 11.0
+      }
+     }
+    },
+    {
+     "type": "PostProcessVolume",
+     "data": {
+      "isGlobal": false,
+      "shape": "box",
+      "size": {
+       "x": 76,
+       "y": 60.0,
+       "z": 245.0
+      },
+      "blendDistance": 0,
+      "weight": 1,
+      "priority": 10,
+      "effects": [
+       {
+        "type": "contactShadows",
+        "enabled": true,
+        "uniforms": {
+         "u_intensity": 0.7,
+         "u_length": 10,
+         "u_thickness": 2,
+         "u_fadeStart": 300,
+         "u_fadeEnd": 600
+        }
+       },
+       {
+        "type": "ssgi",
+        "enabled": true,
+        "uniforms": {
+         "u_intensity": 1.6,
+         "u_radius": 90,
+         "u_thickness": 8,
+         "u_maxBounce": 4
+        }
+       },
+       {
+        "type": "localExposure",
+        "enabled": true,
+        "uniforms": {
+         "u_highlightContrast": 0.55,
+         "u_shadowContrast": 0.6,
+         "u_detail": 1.0
+        }
+       }
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": 204,
    "name": "GateFlash",
    "parent": null,
    "children": [],
@@ -9797,7 +11220,7 @@
    ]
   },
   {
-   "id": 169,
+   "id": 205,
    "name": "SpeedDust",
    "parent": null,
    "children": [],
@@ -9915,7 +11338,7 @@
    ]
   },
   {
-   "id": 170,
+   "id": 206,
    "name": "Rock0",
    "parent": null,
    "children": [],
@@ -9964,7 +11387,7 @@
    ]
   },
   {
-   "id": 171,
+   "id": 207,
    "name": "Rock1",
    "parent": null,
    "children": [],
@@ -10013,7 +11436,7 @@
    ]
   },
   {
-   "id": 172,
+   "id": 208,
    "name": "Rock2",
    "parent": null,
    "children": [],
@@ -10062,7 +11485,7 @@
    ]
   },
   {
-   "id": 173,
+   "id": 209,
    "name": "Rock3",
    "parent": null,
    "children": [],
@@ -10111,7 +11534,7 @@
    ]
   },
   {
-   "id": 174,
+   "id": 210,
    "name": "Rock4",
    "parent": null,
    "children": [],
@@ -10160,7 +11583,7 @@
    ]
   },
   {
-   "id": 175,
+   "id": 211,
    "name": "Rock5",
    "parent": null,
    "children": [],
@@ -10209,7 +11632,7 @@
    ]
   },
   {
-   "id": 176,
+   "id": 212,
    "name": "Rock6",
    "parent": null,
    "children": [],
@@ -10258,7 +11681,7 @@
    ]
   },
   {
-   "id": 177,
+   "id": 213,
    "name": "Rock7",
    "parent": null,
    "children": [],
@@ -10307,7 +11730,7 @@
    ]
   },
   {
-   "id": 178,
+   "id": 214,
    "name": "Rock8",
    "parent": null,
    "children": [],
@@ -10356,7 +11779,7 @@
    ]
   },
   {
-   "id": 179,
+   "id": 215,
    "name": "Rock9",
    "parent": null,
    "children": [],
@@ -10405,7 +11828,7 @@
    ]
   },
   {
-   "id": 180,
+   "id": 216,
    "name": "Rock10",
    "parent": null,
    "children": [],
@@ -10454,7 +11877,7 @@
    ]
   },
   {
-   "id": 181,
+   "id": 217,
    "name": "Rock11",
    "parent": null,
    "children": [],
@@ -10503,7 +11926,7 @@
    ]
   },
   {
-   "id": 182,
+   "id": 218,
    "name": "Rock12",
    "parent": null,
    "children": [],
@@ -10552,7 +11975,7 @@
    ]
   },
   {
-   "id": 183,
+   "id": 219,
    "name": "Rock13",
    "parent": null,
    "children": [],
@@ -10601,7 +12024,7 @@
    ]
   },
   {
-   "id": 184,
+   "id": 220,
    "name": "Rock14",
    "parent": null,
    "children": [],
@@ -10650,7 +12073,7 @@
    ]
   },
   {
-   "id": 185,
+   "id": 221,
    "name": "Rock15",
    "parent": null,
    "children": [],
@@ -10699,7 +12122,7 @@
    ]
   },
   {
-   "id": 186,
+   "id": 222,
    "name": "Rock16",
    "parent": null,
    "children": [],
@@ -10748,7 +12171,7 @@
    ]
   },
   {
-   "id": 187,
+   "id": 223,
    "name": "Rock17",
    "parent": null,
    "children": [],
@@ -10797,7 +12220,7 @@
    ]
   },
   {
-   "id": 188,
+   "id": 224,
    "name": "Rock18",
    "parent": null,
    "children": [],
@@ -10846,7 +12269,7 @@
    ]
   },
   {
-   "id": 189,
+   "id": 225,
    "name": "Rock19",
    "parent": null,
    "children": [],
@@ -10895,7 +12318,7 @@
    ]
   },
   {
-   "id": 190,
+   "id": 226,
    "name": "Rock20",
    "parent": null,
    "children": [],
@@ -10944,7 +12367,7 @@
    ]
   },
   {
-   "id": 191,
+   "id": 227,
    "name": "Rock21",
    "parent": null,
    "children": [],
@@ -10993,7 +12416,7 @@
    ]
   },
   {
-   "id": 192,
+   "id": 228,
    "name": "Rock22",
    "parent": null,
    "children": [],
@@ -11042,7 +12465,7 @@
    ]
   },
   {
-   "id": 193,
+   "id": 229,
    "name": "Rock23",
    "parent": null,
    "children": [],
@@ -11091,7 +12514,7 @@
    ]
   },
   {
-   "id": 194,
+   "id": 230,
    "name": "Rock24",
    "parent": null,
    "children": [],
@@ -11140,7 +12563,7 @@
    ]
   },
   {
-   "id": 195,
+   "id": 231,
    "name": "Rock25",
    "parent": null,
    "children": [],
@@ -11189,7 +12612,7 @@
    ]
   },
   {
-   "id": 196,
+   "id": 232,
    "name": "Rock26",
    "parent": null,
    "children": [],
@@ -11238,7 +12661,7 @@
    ]
   },
   {
-   "id": 197,
+   "id": 233,
    "name": "Rock27",
    "parent": null,
    "children": [],
@@ -11287,7 +12710,7 @@
    ]
   },
   {
-   "id": 198,
+   "id": 234,
    "name": "Rock28",
    "parent": null,
    "children": [],
@@ -11336,7 +12759,7 @@
    ]
   },
   {
-   "id": 199,
+   "id": 235,
    "name": "Rock29",
    "parent": null,
    "children": [],
@@ -11385,7 +12808,7 @@
    ]
   },
   {
-   "id": 200,
+   "id": 236,
    "name": "Rock30",
    "parent": null,
    "children": [],
@@ -11434,7 +12857,7 @@
    ]
   },
   {
-   "id": 201,
+   "id": 237,
    "name": "Rock31",
    "parent": null,
    "children": [],
@@ -11483,7 +12906,7 @@
    ]
   },
   {
-   "id": 202,
+   "id": 238,
    "name": "Rock32",
    "parent": null,
    "children": [],
@@ -11532,7 +12955,7 @@
    ]
   },
   {
-   "id": 203,
+   "id": 239,
    "name": "Rock33",
    "parent": null,
    "children": [],
@@ -11581,7 +13004,7 @@
    ]
   },
   {
-   "id": 204,
+   "id": 240,
    "name": "Rock34",
    "parent": null,
    "children": [],
@@ -11630,7 +13053,7 @@
    ]
   },
   {
-   "id": 205,
+   "id": 241,
    "name": "Rock35",
    "parent": null,
    "children": [],
@@ -11679,7 +13102,7 @@
    ]
   },
   {
-   "id": 206,
+   "id": 242,
    "name": "Rock36",
    "parent": null,
    "children": [],
@@ -11728,7 +13151,7 @@
    ]
   },
   {
-   "id": 207,
+   "id": 243,
    "name": "Rock37",
    "parent": null,
    "children": [],
@@ -11777,7 +13200,7 @@
    ]
   },
   {
-   "id": 208,
+   "id": 244,
    "name": "Rock38",
    "parent": null,
    "children": [],
@@ -11826,7 +13249,7 @@
    ]
   },
   {
-   "id": 209,
+   "id": 245,
    "name": "Rock39",
    "parent": null,
    "children": [],
@@ -11875,7 +13298,7 @@
    ]
   },
   {
-   "id": 210,
+   "id": 246,
    "name": "Rock40",
    "parent": null,
    "children": [],
@@ -11924,7 +13347,7 @@
    ]
   },
   {
-   "id": 211,
+   "id": 247,
    "name": "Rock41",
    "parent": null,
    "children": [],
@@ -11973,7 +13396,7 @@
    ]
   },
   {
-   "id": 212,
+   "id": 248,
    "name": "Rock42",
    "parent": null,
    "children": [],
@@ -12022,7 +13445,7 @@
    ]
   },
   {
-   "id": 213,
+   "id": 249,
    "name": "Rock43",
    "parent": null,
    "children": [],
@@ -12071,7 +13494,7 @@
    ]
   },
   {
-   "id": 214,
+   "id": 250,
    "name": "Rock44",
    "parent": null,
    "children": [],
@@ -12120,7 +13543,7 @@
    ]
   },
   {
-   "id": 215,
+   "id": 251,
    "name": "Rock45",
    "parent": null,
    "children": [],
@@ -12169,18 +13592,18 @@
    ]
   },
   {
-   "id": 216,
+   "id": 252,
    "name": "GateA",
    "parent": null,
    "children": [
-    217,
-    218,
-    219,
-    220,
-    221,
-    222,
-    223,
-    224
+    253,
+    254,
+    255,
+    256,
+    257,
+    258,
+    259,
+    260
    ],
    "visible": true,
    "components": [
@@ -12216,9 +13639,9 @@
    ]
   },
   {
-   "id": 217,
+   "id": 253,
    "name": "GateAStrobe",
-   "parent": 216,
+   "parent": 252,
    "children": [],
    "visible": true,
    "components": [
@@ -12259,9 +13682,9 @@
    ]
   },
   {
-   "id": 218,
+   "id": 254,
    "name": "GateAField",
-   "parent": 216,
+   "parent": 252,
    "children": [],
    "visible": true,
    "components": [
@@ -12302,9 +13725,9 @@
    ]
   },
   {
-   "id": 219,
+   "id": 255,
    "name": "GateAArc0",
-   "parent": 216,
+   "parent": 252,
    "children": [],
    "visible": true,
    "components": [
@@ -12340,9 +13763,9 @@
    ]
   },
   {
-   "id": 220,
+   "id": 256,
    "name": "GateAArc1",
-   "parent": 216,
+   "parent": 252,
    "children": [],
    "visible": true,
    "components": [
@@ -12384,9 +13807,9 @@
    ]
   },
   {
-   "id": 221,
+   "id": 257,
    "name": "GateAArc2",
-   "parent": 216,
+   "parent": 252,
    "children": [],
    "visible": true,
    "components": [
@@ -12428,9 +13851,9 @@
    ]
   },
   {
-   "id": 222,
+   "id": 258,
    "name": "GateAArc3",
-   "parent": 216,
+   "parent": 252,
    "children": [],
    "visible": true,
    "components": [
@@ -12472,9 +13895,9 @@
    ]
   },
   {
-   "id": 223,
+   "id": 259,
    "name": "GateAArc4",
-   "parent": 216,
+   "parent": 252,
    "children": [],
    "visible": true,
    "components": [
@@ -12516,9 +13939,9 @@
    ]
   },
   {
-   "id": 224,
+   "id": 260,
    "name": "GateAArc5",
-   "parent": 216,
+   "parent": 252,
    "children": [],
    "visible": true,
    "components": [
@@ -12560,18 +13983,18 @@
    ]
   },
   {
-   "id": 225,
+   "id": 261,
    "name": "GateB",
    "parent": null,
    "children": [
-    226,
-    227,
-    228,
-    229,
-    230,
-    231,
-    232,
-    233
+    262,
+    263,
+    264,
+    265,
+    266,
+    267,
+    268,
+    269
    ],
    "visible": true,
    "components": [
@@ -12607,9 +14030,9 @@
    ]
   },
   {
-   "id": 226,
+   "id": 262,
    "name": "GateBStrobe",
-   "parent": 225,
+   "parent": 261,
    "children": [],
    "visible": true,
    "components": [
@@ -12650,9 +14073,9 @@
    ]
   },
   {
-   "id": 227,
+   "id": 263,
    "name": "GateBField",
-   "parent": 225,
+   "parent": 261,
    "children": [],
    "visible": true,
    "components": [
@@ -12693,9 +14116,9 @@
    ]
   },
   {
-   "id": 228,
+   "id": 264,
    "name": "GateBArc0",
-   "parent": 225,
+   "parent": 261,
    "children": [],
    "visible": true,
    "components": [
@@ -12731,9 +14154,9 @@
    ]
   },
   {
-   "id": 229,
+   "id": 265,
    "name": "GateBArc1",
-   "parent": 225,
+   "parent": 261,
    "children": [],
    "visible": true,
    "components": [
@@ -12775,9 +14198,9 @@
    ]
   },
   {
-   "id": 230,
+   "id": 266,
    "name": "GateBArc2",
-   "parent": 225,
+   "parent": 261,
    "children": [],
    "visible": true,
    "components": [
@@ -12819,9 +14242,9 @@
    ]
   },
   {
-   "id": 231,
+   "id": 267,
    "name": "GateBArc3",
-   "parent": 225,
+   "parent": 261,
    "children": [],
    "visible": true,
    "components": [
@@ -12863,9 +14286,9 @@
    ]
   },
   {
-   "id": 232,
+   "id": 268,
    "name": "GateBArc4",
-   "parent": 225,
+   "parent": 261,
    "children": [],
    "visible": true,
    "components": [
@@ -12907,9 +14330,9 @@
    ]
   },
   {
-   "id": 233,
+   "id": 269,
    "name": "GateBArc5",
-   "parent": 225,
+   "parent": 261,
    "children": [],
    "visible": true,
    "components": [
@@ -12951,19 +14374,19 @@
    ]
   },
   {
-   "id": 234,
+   "id": 270,
    "name": "Station",
    "parent": null,
    "children": [
-    235,
-    236,
-    237,
-    238,
-    239,
-    240,
-    241,
-    242,
-    243
+    271,
+    272,
+    273,
+    274,
+    275,
+    276,
+    277,
+    278,
+    279
    ],
    "visible": true,
    "components": [
@@ -12980,9 +14403,9 @@
    ]
   },
   {
-   "id": 235,
+   "id": 271,
    "name": "StationCore",
-   "parent": 234,
+   "parent": 270,
    "children": [],
    "visible": true,
    "components": [
@@ -13018,9 +14441,9 @@
    ]
   },
   {
-   "id": 236,
+   "id": 272,
    "name": "StationTower0",
-   "parent": 234,
+   "parent": 270,
    "children": [],
    "visible": true,
    "components": [
@@ -13056,9 +14479,9 @@
    ]
   },
   {
-   "id": 237,
+   "id": 273,
    "name": "StationTower1",
-   "parent": 234,
+   "parent": 270,
    "children": [],
    "visible": true,
    "components": [
@@ -13100,9 +14523,9 @@
    ]
   },
   {
-   "id": 238,
+   "id": 274,
    "name": "StationTower2",
-   "parent": 234,
+   "parent": 270,
    "children": [],
    "visible": true,
    "components": [
@@ -13144,9 +14567,9 @@
    ]
   },
   {
-   "id": 239,
+   "id": 275,
    "name": "StationTower3",
-   "parent": 234,
+   "parent": 270,
    "children": [],
    "visible": true,
    "components": [
@@ -13188,9 +14611,9 @@
    ]
   },
   {
-   "id": 240,
+   "id": 276,
    "name": "StationWing0",
-   "parent": 234,
+   "parent": 270,
    "children": [],
    "visible": true,
    "components": [
@@ -13226,9 +14649,9 @@
    ]
   },
   {
-   "id": 241,
+   "id": 277,
    "name": "StationWing1",
-   "parent": 234,
+   "parent": 270,
    "children": [],
    "visible": true,
    "components": [
@@ -13270,9 +14693,9 @@
    ]
   },
   {
-   "id": 242,
+   "id": 278,
    "name": "StationWing2",
-   "parent": 234,
+   "parent": 270,
    "children": [],
    "visible": true,
    "components": [
@@ -13314,9 +14737,9 @@
    ]
   },
   {
-   "id": 243,
+   "id": 279,
    "name": "StationWing3",
-   "parent": 234,
+   "parent": 270,
    "children": [],
    "visible": true,
    "components": [
@@ -13358,7 +14781,7 @@
    ]
   },
   {
-   "id": 244,
+   "id": 280,
    "name": "Planet",
    "parent": null,
    "children": [],
@@ -13400,7 +14823,7 @@
    ]
   },
   {
-   "id": 245,
+   "id": 281,
    "name": "Atmosphere",
    "parent": null,
    "children": [],
@@ -13442,7 +14865,7 @@
    ]
   },
   {
-   "id": 246,
+   "id": 282,
    "name": "Ring",
    "parent": null,
    "children": [],
@@ -13490,7 +14913,7 @@
    ]
   },
   {
-   "id": 247,
+   "id": 283,
    "name": "Entry",
    "parent": 5,
    "children": [],

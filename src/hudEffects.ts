@@ -8,13 +8,14 @@ import { DESIGN } from './hudKit';
 import { mining } from './hudMining';
 import { graphics } from './hudSettings';
 import { ship } from './shipState';
+import { showroom } from './showroom';
 
 const MATERIALS = {
     lens: 'assets/ui-effects/lens.esmaterial',
     marks: 'assets/ui-effects/marks.esmaterial',
     frost: 'assets/ui-effects/frost.esmaterial',
 } as const;
-const LAYERS = { marks: 1, display: 2, live: 3 } as const;
+const LAYERS = { marks: 1, display: 2, live: 3, show: 4 } as const;
 // What on the glass changes every frame, by the name of the node that holds it: the scope (its sweep turns and its contacts
 // drift), the contract's hint (it blinks) and what is shown of an event as it happens (hudFeedback). Where no lens is drawn over the glass these have a canvas of their own, so
 // that the engine, which keeps a canvas it drew the frame before when nothing on it changed, keeps the two hundred labels
@@ -74,11 +75,19 @@ export function installHudEffects(app: App): void {
             world.insert(liveSheet, Canvas, { designResolution: { x: DESIGN.width, y: DESIGN.height }, scaleMode: ScaleMode.FixedHeight, layer: LAYERS.live });
             live = spawnUIEntity({ world, parent: liveSheet, node: { fill: true, pointerEvents: UIPointerEvents.None } });
             world.insert(live, Name, { value: 'HudLiveRoot' });
+            // What is said of her in the dry dock, where the rest of the glass is put away (hud.ts builds it under this root).
+            const showSheet = spawnUIEntity({ world, node: { pointerEvents: UIPointerEvents.None } });
+            world.insert(showSheet, Name, { value: 'HudShow' });
+            world.insert(showSheet, Canvas, { designResolution: { x: DESIGN.width, y: DESIGN.height }, scaleMode: ScaleMode.FixedHeight, layer: LAYERS.show });
+            world.insert(spawnUIEntity({ world, parent: showSheet, node: { fill: true, pointerEvents: UIPointerEvents.None } }), Name, { value: 'HudShowRoot' });
         }
         for (const anchored of world.getEntitiesWithComponents([UIWorldAnchor, Parent])) {
             if (world.get(anchored, Parent).entity === root) world.setParent(anchored, marks);
         }
-        covered = graphics.open || graphics.applying ? 1 : covered * (1 - Math.min(1, Math.min(time.delta, 0.05) * 8));
+        covered = graphics.open || graphics.applying || showroom.on ? 1 : covered * (1 - Math.min(1, Math.min(time.delta, 0.05) * 8));
+        // In the dry dock the whole glass is put away, the display with its marks.
+        const glass = showroom.on ? 0 : 1;
+        if (world.get(root, UINode).opacity !== glass) world.update(root, UINode, (n) => { n.opacity = glass; });
         const shown = Math.round((1 - covered) * 100) / 100;
         if (world.get(marks, UINode).opacity !== shown) world.update(marks, UINode, (n) => { n.opacity = shown; });
         const tier = TIERS[level()];

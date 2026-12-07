@@ -1,0 +1,622 @@
+{
+ "version": 1,
+ "smoothAngle": 30,
+ "material": {
+  "roughness": 0.55,
+  "metallic": 0,
+  "coat": 0.1,
+  "coatRoughness": 0.35,
+  "emissive": [
+   5,
+   5,
+   5
+  ]
+ },
+ "steps": [
+  {
+   "op": "box",
+   "size": [
+    100,
+    60,
+    4
+   ],
+   "at": [
+    0,
+    10.0,
+    -2
+   ],
+   "tag": "wall",
+   "color": [
+    0.115,
+    0.125,
+    0.122
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    4,
+    60,
+    3
+   ],
+   "at": [
+    -33,
+    10.0,
+    1.5
+   ],
+   "tag": "rib",
+   "color": [
+    0.17,
+    0.178,
+    0.174
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    4,
+    60,
+    3
+   ],
+   "at": [
+    33,
+    10.0,
+    1.5
+   ],
+   "tag": "rib",
+   "color": [
+    0.17,
+    0.178,
+    0.174
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    66,
+    3,
+    2.4
+   ],
+   "at": [
+    0,
+    27.5,
+    1.2
+   ],
+   "tag": "rib",
+   "color": [
+    0.17,
+    0.178,
+    0.174
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    30.6,
+    45,
+    1.4
+   ],
+   "at": [
+    -15.6,
+    3,
+    0.7
+   ],
+   "tag": "door",
+   "color": [
+    0.26,
+    0.27,
+    0.29
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    26,
+    1.4,
+    0.6
+   ],
+   "at": [
+    -15.6,
+    -11,
+    1.6
+   ],
+   "tag": "gear",
+   "color": [
+    0.095,
+    0.1,
+    0.11
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    26,
+    1.4,
+    0.6
+   ],
+   "at": [
+    -15.6,
+    3,
+    1.6
+   ],
+   "tag": "gear",
+   "color": [
+    0.095,
+    0.1,
+    0.11
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    26,
+    1.4,
+    0.6
+   ],
+   "at": [
+    -15.6,
+    17,
+    1.6
+   ],
+   "tag": "gear",
+   "color": [
+    0.095,
+    0.1,
+    0.11
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    30.6,
+    45,
+    1.4
+   ],
+   "at": [
+    15.6,
+    3,
+    0.7
+   ],
+   "tag": "door",
+   "color": [
+    0.26,
+    0.27,
+    0.29
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    26,
+    1.4,
+    0.6
+   ],
+   "at": [
+    15.6,
+    -11,
+    1.6
+   ],
+   "tag": "gear",
+   "color": [
+    0.095,
+    0.1,
+    0.11
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    26,
+    1.4,
+    0.6
+   ],
+   "at": [
+    15.6,
+    3,
+    1.6
+   ],
+   "tag": "gear",
+   "color": [
+    0.095,
+    0.1,
+    0.11
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    26,
+    1.4,
+    0.6
+   ],
+   "at": [
+    15.6,
+    17,
+    1.6
+   ],
+   "tag": "gear",
+   "color": [
+    0.095,
+    0.1,
+    0.11
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    1.2,
+    45,
+    1.8
+   ],
+   "at": [
+    0,
+    3,
+    1.0
+   ],
+   "tag": "hazard",
+   "color": [
+    0.8,
+    0.52,
+    0.06
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    64,
+    9,
+    7
+   ],
+   "at": [
+    0,
+    31,
+    3.5
+   ],
+   "tag": "house",
+   "color": [
+    0.17,
+    0.178,
+    0.174
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    56,
+    3.2,
+    0.6
+   ],
+   "at": [
+    0,
+    31.4,
+    7.2
+   ],
+   "tag": "port",
+   "color": [
+    1.0,
+    0.72,
+    0.32
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    4,
+    10,
+    2
+   ],
+   "at": [
+    -40,
+    4,
+    1
+   ],
+   "tag": "gear",
+   "color": [
+    0.095,
+    0.1,
+    0.11
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    1.6,
+    1.6,
+    0.8
+   ],
+   "at": [
+    -40,
+    12,
+    1.4
+   ],
+   "tag": "lamp",
+   "color": [
+    1.0,
+    0.1,
+    0.05
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    4,
+    10,
+    2
+   ],
+   "at": [
+    40,
+    4,
+    1
+   ],
+   "tag": "gear",
+   "color": [
+    0.095,
+    0.1,
+    0.11
+   ]
+  },
+  {
+   "op": "box",
+   "size": [
+    1.6,
+    1.6,
+    0.8
+   ],
+   "at": [
+    40,
+    12,
+    1.4
+   ],
+   "tag": "lamp",
+   "color": [
+    1.0,
+    0.1,
+    0.05
+   ]
+  },
+  {
+   "op": "delete",
+   "faces": {
+    "tag": "wall",
+    "facing": "-z",
+    "tolerance": 10
+   },
+   "id": "blockout"
+  },
+  {
+   "op": "paint",
+   "faces": {
+    "tag": [
+     "gear"
+    ]
+   },
+   "color": [
+    0.16,
+    0.165,
+    0.18
+   ],
+   "roughness": 0.38,
+   "metallic": 0.9
+  },
+  {
+   "op": "paint",
+   "faces": "lamp",
+   "glow": 1.0,
+   "roughness": 0.1
+  },
+  {
+   "op": "paint",
+   "faces": "port",
+   "glow": 0.5,
+   "roughness": 0.1
+  },
+  {
+   "op": "panels",
+   "faces": {
+    "tag": [
+     "wall",
+     "rib",
+     "house",
+     "door"
+    ]
+   },
+   "size": 9.0,
+   "uneven": 0.8,
+   "gap": 0.3,
+   "height": [
+    0.1,
+    0.4
+   ],
+   "bevel": 0.14,
+   "tones": 0.1,
+   "seed": 227,
+   "tag": "plate",
+   "id": "dense"
+  },
+  {
+   "op": "stain",
+   "texel": true,
+   "faces": {
+    "tag": [
+     "plate",
+     "plateSide",
+     "cargo"
+    ]
+   },
+   "pattern": "bumps",
+   "scale": 22,
+   "octaves": 5,
+   "threshold": 0.5,
+   "softness": 0.4,
+   "roughness": 0.66,
+   "amount": 0.5,
+   "seed": 243
+  },
+  {
+   "op": "stain",
+   "texel": true,
+   "faces": {
+    "tag": [
+     "plate",
+     "plateSide",
+     "cargo"
+    ]
+   },
+   "pattern": "bumps",
+   "scale": 46,
+   "octaves": 5,
+   "threshold": 0.58,
+   "softness": 0.25,
+   "color": [
+    0.06,
+    0.058,
+    0.055
+   ],
+   "roughness": 0.72,
+   "amount": 0.3,
+   "seed": 231
+  },
+  {
+   "op": "stain",
+   "texel": true,
+   "faces": {
+    "tag": [
+     "plate",
+     "plateSide",
+     "cargo"
+    ]
+   },
+   "pattern": "bumps",
+   "scale": 8,
+   "octaves": 5,
+   "stretch": [
+    1,
+    9,
+    1
+   ],
+   "threshold": 0.64,
+   "softness": 0.14,
+   "color": [
+    0.045,
+    0.042,
+    0.04
+   ],
+   "roughness": 0.82,
+   "amount": 0.3,
+   "seed": 263
+  },
+  {
+   "op": "stain",
+   "texel": true,
+   "faces": {
+    "tag": [
+     "plate",
+     "plateSide",
+     "cargo"
+    ]
+   },
+   "where": "edges",
+   "reach": 0.3,
+   "pattern": "bumps",
+   "scale": 2.2,
+   "octaves": 5,
+   "fray": 0.8,
+   "threshold": 0.62,
+   "softness": 0.1,
+   "color": [
+    0.24,
+    0.24,
+    0.235
+   ],
+   "roughness": 0.5,
+   "amount": 0.25,
+   "seed": 229
+  },
+  {
+   "op": "stain",
+   "texel": true,
+   "faces": {
+    "tag": [
+     "plate",
+     "plateSide",
+     "gear"
+    ]
+   },
+   "where": "edges",
+   "reach": 0.22,
+   "pattern": "bumps",
+   "scale": 1.1,
+   "octaves": 4,
+   "fray": 1,
+   "threshold": 0.8,
+   "softness": 0.04,
+   "color": [
+    0.3,
+    0.3,
+    0.31
+   ],
+   "roughness": 0.3,
+   "metallic": 0.9,
+   "seed": 230
+  },
+  {
+   "op": "stain",
+   "texel": true,
+   "faces": "plate",
+   "pattern": "scratches",
+   "scale": 11,
+   "width": 0.01,
+   "threshold": 0.5,
+   "softness": 0.3,
+   "color": [
+    0.4,
+    0.4,
+    0.4
+   ],
+   "roughness": 0.3,
+   "amount": 0.25,
+   "seed": 228
+  },
+  {
+   "op": "stain",
+   "texel": true,
+   "faces": {
+    "not": {
+     "tag": [
+      "lamp",
+      "port"
+     ]
+    }
+   },
+   "where": "cavity",
+   "reach": 0.9,
+   "threshold": 0.3,
+   "softness": 0.12,
+   "color": [
+    0.012,
+    0.011,
+    0.01
+   ],
+   "roughness": 0.95,
+   "metallic": 0,
+   "amount": 0.9
+  },
+  {
+   "op": "decimate",
+   "from": "blockout",
+   "ratio": 1
+  }
+ ],
+ "normalBake": {
+  "from": "dense",
+  "size": 1024,
+  "distance": 1.5,
+  "color": true,
+  "surface": true,
+  "occlusion": {
+   "samples": 25,
+   "size": 512,
+   "reach": 8.0
+  }
+ }
+}

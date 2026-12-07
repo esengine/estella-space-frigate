@@ -22,9 +22,10 @@ import { buildStation } from './hudStation';
 import { flyOnline, online } from './online';
 import { GRAMS, approach, inHand, tonnage } from './shared/sector';
 import { FIT, refit, refitDue } from './refit';
-import { buildSettings } from './hudSettings';
+import { buildSettings, graphics } from './hudSettings';
 import { buildFeedback, feedback } from './hudFeedback';
 import { buildScope } from './hudScope';
+import { DOCK_LIGHT, SHOTS as DOCK_SHOTS, dockOpen, showroom } from './showroom';
 import { wrecks } from './wrecks';
 import { installHudEffects } from './hudEffects';
 import { buildTargets } from './hudTargets';
@@ -41,7 +42,7 @@ const BOOT_SECONDS = 2.6;
 
 type Loaded = { textures: Textures; fonts: { regular: number; strong: number } };
 
-const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, fit: FIT, feedback: feedback, wrecks: wrecks, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
+const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, fit: FIT, feedback: feedback, wrecks: wrecks, showroom: showroom, dockLight: DOCK_LIGHT, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
 
 export function installHud(app: App): void {
     let loading: Promise<Loaded> | null = null;
@@ -230,6 +231,11 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
     const mine = installMining(app, world, rocks, targets.probe, log);
     const scope = buildScope(kit, rocks, targets.probe);
     const react = buildFeedback(kit, rocks, targets.probe);
+    // The way into the dry dock, under the settings: a key and a button, since a phone has no keys.
+    const DOCKING = { w: 104, h: 24, right: 218, top: 68 };
+    const dockCap = sliced(root, 'DockOpen', { left: 0, top: DOCKING.top, width: DOCKING.w, height: DOCKING.h }, textures.keycap, 9, rgb(ICE, 0.55));
+    const dockText = label(dockCap, 'DockOpenText', { left: 0, top: 0, width: DOCKING.w, height: DOCKING.h - 2 }, { size: 10, color: rgb(HAZE), align: TextAlign.Center, spacing: 1.4, content: 'Y  DRY DOCK' });
+    let caption: { title: Entity; look: Entity; note: Entity; back: Entity; backText: Entity } | null = null;
     const desk = buildHelm(kit, targets.probe);
     const settings = buildSettings(app, kit);
     const battery = buildGunnery(kit, log, targets.probe);
@@ -460,6 +466,38 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
         mine(frame);
         scope(frame);
         react(frame);
+        {
+            const open = dockOpen(online.enabled), left = across - DOCKING.right;
+            const over = open && !showroom.on && frame.pointer.left >= left && frame.pointer.left <= left + DOCKING.w && frame.pointer.top >= DOCKING.top && frame.pointer.top <= DOCKING.top + DOCKING.h;
+            place(dockCap, left, DOCKING.top);
+            fade(dockCap, open ? 1 : 0.3);
+            ink(dockCap, rgb(ICE, over ? 0.95 : 0.55), UIVisual);
+            ink(dockText, over ? rgb(ICE) : rgb(HAZE));
+            if (over && frame.click) { showroom.asked = true; frame.click = null; }
+            // What is said of her there, on a canvas of its own (hudEffects): which of the engine's work the view is of.
+            const showRoot = caption === null ? world.findEntityByName('HudShowRoot') : null;
+            if (showRoot !== null) {
+                const back = sliced(showRoot, 'DockBack', { left: 0, top: 820, width: 220, height: 30 }, textures.keycap, 9, rgb(AMBER, 0.8));
+                caption = {
+                    title: label(showRoot, 'DockTitle', { left: 60, top: 56, width: 900, height: 34 }, { size: 28, color: rgb(ICE), spacing: 5 }),
+                    look: label(showRoot, 'DockLook', { left: 60, top: 96, width: 1100, height: 18 }, { size: 12, color: rgb(AMBER), spacing: 2.4 }),
+                    note: label(showRoot, 'DockNote', { left: 60, top: 122, width: 1100, height: 16 }, { size: 10, color: rgb(HAZE), spacing: 1.8, strong: false }),
+                    back, backText: label(back, 'DockBackText', { left: 0, top: 0, width: 220, height: 28 }, { size: 12, color: rgb(AMBER), align: TextAlign.Center, spacing: 1.8, content: 'Y   BACK TO THE HELM' }),
+                };
+                for (const part of [caption.title, caption.look, caption.note, caption.back]) fade(part, 0);
+            }
+            if (caption) {
+                const backLeft = across / 2 - 110;
+                for (const part of [caption.title, caption.look, caption.note, caption.back]) fade(part, showroom.on ? 1 : 0);
+                if (showroom.on) {
+                    say(caption.title, showroom.name);
+                    say(caption.look, showroom.look);
+                    say(caption.note, graphics.level === 'low' ? 'DRY DOCK   AT THE LOW LEVEL REFLECTIONS AND BOUNCED LIGHT ARE LEFT OUT' : `DRY DOCK   VIEW ${showroom.shot + 1} / ${DOCK_SHOTS.length}`);
+                    place(caption.back, backLeft, 820);
+                    if (frame.click && frame.click.left >= backLeft && frame.click.left <= backLeft + 220 && frame.click.top >= 820 && frame.click.top <= 850) { showroom.asked = true; frame.click = null; }
+                }
+            }
+        }
         const laden = mining.hold >= MINING.capacity;
         say(holdValue, `${mining.hold.toFixed(1)} / ${MINING.capacity.toFixed(0)} T`);
         fill(holdBar, Math.round((mining.hold / MINING.capacity) * 24) / 24);

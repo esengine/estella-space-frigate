@@ -29,7 +29,7 @@ const read = (): Choices => {
     try {
         const raw = Storage.getJSON<Partial<Choices> | null>(STORE, null)
             ?? (JSON.parse(globalThis.localStorage?.getItem(STORE) ?? 'null') as Partial<Choices> | null);
-        if (raw && typeof raw === 'object') return { mode: raw.mode ?? 'auto', renderScale: raw.renderScale, antialiasing: raw.antialiasing, ssao: raw.ssao, off: (raw.off ?? []).filter((l): l is Look => (LOOKS as readonly string[]).includes(l)) };
+        if (raw && typeof raw === 'object') return { mode: raw.mode ?? 'auto', renderScale: raw.renderScale, antialiasing: raw.antialiasing, ssao: raw.ssao, off: (raw.off ?? []).filter((l): l is Look => typeof l === 'string') };
     } catch {
         void 0;
     }

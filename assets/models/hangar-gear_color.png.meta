@@ -1,0 +1,47 @@
+{
+  "uuid": "b7117749-3e8e-4ffb-8037-2cf3f3e55a39",
+  "version": "2.0",
+  "type": "texture",
+  "importer": {
+    "use": "colour",
+    "maxSize": 2048,
+    "compress": "auto",
+    "compressFormat": "uastc",
+    "mipmaps": true,
+    "filterMode": "linear",
+    "wrapMode": "repeat",
+    "sRGB": false,
+    "alphaIsTransparency": true,
+    "mipCoverage": 0,
+    "sliceBorder": {
+      "left": 0,
+      "right": 0,
+      "top": 0,
+      "bottom": 0
+    },
+    "sheet": {
+      "cellWidth": 0,
+      "cellHeight": 0,
+      "margin": 0,
+      "spacing": 0
+    },
+    "overrides": {
+      "wechat": {
+        "enabled": true,
+        "maxSize": 512
+      },
+      "douyin": {
+        "enabled": true,
+        "maxSize": 512
+      },
+      "kuaishou": {
+        "enabled": true,
+        "maxSize": 512
+      },
+      "bilibili": {
+        "enabled": true,
+        "maxSize": 512
+      }
+    }
+  }
+}
