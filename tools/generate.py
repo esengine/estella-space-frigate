@@ -878,6 +878,8 @@ SMALL = {
                   {'op': 'stain', 'texel': True, 'where': 'edges', 'reach': 0.1, 'threshold': 0.4, 'softness': 0.2, 'color': [0.42, 0.39, 0.35], 'amount': 0.5},
                   {'op': 'stain', 'texel': True, 'where': 'cavity', 'reach': 0.12, 'threshold': 0.3, 'softness': 0.15, 'color': [0.03, 0.028, 0.026], 'amount': 0.8},
                   {'op': 'decimate', 'from': 'dense', 'triangles': 2400, 'error': 0.2},
+                  # What she breaks into when the beam has it: the pieces a Breakable lets go (src/wrecks.ts).
+                  {'op': 'fracture', 'pieces': 14, 'seed': seed + 11, 'color': [round(c * 1.6, 4) for c in tone]},
               ]}
        for name, seed, squash, tone in [('rock-a', 3, [1.35, 0.85, 1.0], [0.2, 0.185, 0.17]), ('rock-b', 17, [0.9, 1.1, 1.3], [0.17, 0.165, 0.16]), ('rock-c', 29, [1.1, 0.7, 0.8], [0.23, 0.2, 0.17])]},
     'plume': {'version': 1, 'smoothAngle': 80,

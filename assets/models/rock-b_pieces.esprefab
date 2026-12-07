@@ -1,0 +1,693 @@
+{
+  "version": "2",
+  "name": "rock-b Pieces",
+  "rootEntityId": "root",
+  "entities": [
+    {
+      "prefabEntityId": "root",
+      "name": "rock-b Pieces",
+      "parent": null,
+      "children": [
+        "p1",
+        "p2",
+        "p3",
+        "p4",
+        "p5",
+        "p6",
+        "p7",
+        "p8",
+        "p9",
+        "p10",
+        "p11",
+        "p12",
+        "p13",
+        "p14"
+      ],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {}
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p1",
+      "name": "Piece 1",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": -0.64452,
+              "y": 0.27366,
+              "z": -0.09807
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_1.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_1.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p2",
+      "name": "Piece 2",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": 0.39675,
+              "y": 0.22411,
+              "z": 0.30272
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_2.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_2.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p3",
+      "name": "Piece 3",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": -0.3205,
+              "y": 0.46749,
+              "z": -0.44627
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_3.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_3.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p4",
+      "name": "Piece 4",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": 0.27816,
+              "y": -0.67179,
+              "z": 0.40355
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_4.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_4.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p5",
+      "name": "Piece 5",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": 0.42129,
+              "y": 0.26934,
+              "z": -0.84996
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_5.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_5.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p6",
+      "name": "Piece 6",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": -0.46649,
+              "y": -0.4709,
+              "z": -0.76305
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_6.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_6.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p7",
+      "name": "Piece 7",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": -0.35993,
+              "y": 0.30635,
+              "z": -0.78287
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_7.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_7.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p8",
+      "name": "Piece 8",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": 0.1411,
+              "y": -0.6488,
+              "z": -0.53696
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_8.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_8.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p9",
+      "name": "Piece 9",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": 0.35766,
+              "y": -0.46552,
+              "z": -0.73449
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_9.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_9.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p10",
+      "name": "Piece 10",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": -0.1794,
+              "y": 0.57393,
+              "z": 0.5632
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_10.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_10.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p11",
+      "name": "Piece 11",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": -0.71717,
+              "y": 0.06219,
+              "z": 0.39254
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_11.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_11.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p12",
+      "name": "Piece 12",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": -0.28508,
+              "y": -0.24811,
+              "z": 0.79501
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_12.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_12.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p13",
+      "name": "Piece 13",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": 0.03984,
+              "y": 0.21002,
+              "z": -1.17831
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_13.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_13.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    },
+    {
+      "prefabEntityId": "p14",
+      "name": "Piece 14",
+      "parent": "root",
+      "children": [],
+      "visible": true,
+      "components": [
+        {
+          "type": "Transform",
+          "data": {
+            "position": {
+              "x": -0.4074,
+              "y": -0.49985,
+              "z": 0.07533
+            }
+          }
+        },
+        {
+          "type": "MeshRenderer",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_14.esmesh",
+            "texture": "assets/models/rock-b_color.png",
+            "material": "assets/models/rock-b.esmaterial",
+            "lit": true,
+            "opaque": true,
+            "cullBackfaces": true,
+            "enabled": true
+          }
+        },
+        {
+          "type": "RigidBody3D",
+          "data": {
+            "bodyType": 2,
+            "enabled": true
+          }
+        },
+        {
+          "type": "ConvexCollider3D",
+          "data": {
+            "mesh": "assets/models/rock-b_piece_14.esmesh",
+            "friction": 0.6,
+            "restitution": 0.05,
+            "enabled": true
+          }
+        }
+      ]
+    }
+  ]
+}

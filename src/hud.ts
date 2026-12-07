@@ -25,6 +25,7 @@ import { FIT, refit, refitDue } from './refit';
 import { buildSettings } from './hudSettings';
 import { buildFeedback, feedback } from './hudFeedback';
 import { buildScope } from './hudScope';
+import { wrecks } from './wrecks';
 import { installHudEffects } from './hudEffects';
 import { buildTargets } from './hudTargets';
 import { JUMP } from './jump';
@@ -40,7 +41,7 @@ const BOOT_SECONDS = 2.6;
 
 type Loaded = { textures: Textures; fonts: { regular: number; strong: number } };
 
-const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, fit: FIT, feedback: feedback, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
+const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, fit: FIT, feedback: feedback, wrecks: wrecks, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
 
 export function installHud(app: App): void {
     let loading: Promise<Loaded> | null = null;

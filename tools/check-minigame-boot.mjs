@@ -48,8 +48,11 @@ const drew = await page.evaluate((limit) => new Promise((resolve) => {
 const ready = drew && await page.waitForFunction(() => globalThis.__spaceHud?.ready === true, null, { timeout: Number(process.env.MINIGAME_READY ?? 120000), polling: 500 }).then(() => true, () => false);
 const shot = path.join(out, `minigame-${subpackages.length ? 'entries' : 'require'}.png`);
 await page.screenshot({ path: shot, timeout: 60000 }).catch(() => undefined);
+// Whether the 3D world came up from its subpackage (a rock's pieces are bodies in it): given a moment, since it is asked for as the scene is.
+if (ready) await page.waitForFunction(() => globalThis.__spaceHud?.wrecks?.solid === true, null, { timeout: 15000, polling: 500 }).catch(() => undefined);
+const wrecks = await page.evaluate(() => ({ ...(globalThis.__spaceHud?.wrecks ?? {}) })).catch(() => null);
 const hud = await page.evaluate(() => ({ hud: globalThis.__spaceHud ?? null, load: globalThis.__spaceLoad ?? null, handed: typeof globalThis.__estellaGameBundle })).catch(() => null);
-console.log(JSON.stringify({ dir, entriesRun: subpackages.length > 0, drew, ready, shot, hud, requested: [...new Set(requested)], said: said.slice(0, 30), errors: errors.slice(0, 12) }, null, 1));
+console.log(JSON.stringify({ dir, entriesRun: subpackages.length > 0, drew, ready, wrecks, shot, hud, requested: [...new Set(requested)], said: said.slice(0, 30), errors: errors.slice(0, 12) }, null, 1));
 await browser.close();
 server.close();
 process.exit(drew && errors.length === 0 ? 0 : 1);

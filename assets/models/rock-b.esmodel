@@ -131,6 +131,16 @@
    "from": "dense",
    "triangles": 2400,
    "error": 0.2
+  },
+  {
+   "op": "fracture",
+   "pieces": 14,
+   "seed": 28,
+   "color": [
+    0.272,
+    0.264,
+    0.256
+   ]
   }
  ]
 }

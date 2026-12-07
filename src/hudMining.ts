@@ -8,6 +8,7 @@ import type { TargetProbe } from './hudTargets';
 import { SHARED_ROCK, askToMine, online } from './online';
 import { GRAMS } from './shared/sector';
 import { FIELD_HALF_LENGTH, ship } from './shipState';
+import { createWrecks } from './wrecks';
 
 const FX = 'assets/fx/mining.esprefab';
 const NO_TURRET = [{ at: { x: 0, y: 5.4, z: 13 }, bears: true }];
@@ -45,6 +46,7 @@ export function installMining(app: App, world: World, rocks: readonly Rock[], pr
         mining.ready = true;
     }, (err: unknown) => console.error(`space-frigate mining effect did not load: ${err instanceof Error ? err.message : String(err)}`));
 
+    const wreckage = createWrecks(app, world);
     const shipRoot = world.findEntityByName('Ship');
     let said = '', respawns = 0, pressed = false;
     const note = (text: string, tone?: number): void => { if (said !== text) { said = text; if (text) log.say(text, tone); } };
@@ -62,6 +64,7 @@ export function installMining(app: App, world: World, rocks: readonly Rock[], pr
         const rock = rocks[index]!;
         const at = world.get(rock.entity, Transform).position;
         mining.broken++;
+        wreckage.shatter(index, rock.entity);
         if (fx) {
             put(fx.debris, [at.x, at.y, at.z]);
             app.getResource(Particle).emitAt(fx.debris, 220, { x: at.x, y: at.y, z: at.z });
@@ -110,6 +113,7 @@ export function installMining(app: App, world: World, rocks: readonly Rock[], pr
     };
 
     return (frame) => {
+        wreckage.update(frame.time);
         if (ship.system !== system) scatter();
         const index = probe.selected, net = online.enabled;
         const rock = index >= 0 ? rocks[index]! : null;
