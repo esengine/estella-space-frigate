@@ -411,10 +411,13 @@ let welcomed = 0;
             } else { facts.camSlide = 0; facts.camTilt = 0; }
             world.update(camera, Transform, (t) => { t.position = cam.position; t.rotation = cam.rotation; });
 
-            const roll = Math.sin(clock * 0.31) * 0.012 + jolt.c * SHAKE.hullRoll * rattle, nod = Math.sin(clock * 0.23 + 1.3) * 0.006 + jolt.a * SHAKE.hullNod * rattle;
+            // She rides a slow swell, a hundredth of a radian and a third of a unit: at the low level she lies still, since a
+            // hull that moves at all has her shadows drawn again every frame, and one that does not keeps them from the last.
+            const riding = graphics.level === 'low' ? 0 : 1;
+            const roll = riding * Math.sin(clock * 0.31) * 0.012 + jolt.c * SHAKE.hullRoll * rattle, nod = riding * Math.sin(clock * 0.23 + 1.3) * 0.006 + jolt.a * SHAKE.hullNod * rattle;
             const hull = {
                 rotation: mulQuat(helm.attitude, { x: Math.sin(nod / 2), y: 0, z: Math.sin(roll / 2), w: Math.cos(nod / 2) * Math.cos(roll / 2) }),
-                position: { x: jolt.b * SHAKE.hullSlide * rattle, y: Math.sin(clock * 0.19) * 0.35 + jolt.c * SHAKE.hullSlide * rattle, z: 0 },
+                position: { x: jolt.b * SHAKE.hullSlide * rattle, y: riding * Math.sin(clock * 0.19) * 0.35 + jolt.c * SHAKE.hullSlide * rattle, z: 0 },
             };
             world.update(get(world, 'Ship'), Transform, (t) => { t.rotation = hull.rotation; t.position = hull.position; });
 

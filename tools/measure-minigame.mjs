@@ -124,6 +124,11 @@ for (const screen of SCREENS) {
     await page.keyboard.press('KeyW'); await page.keyboard.press('KeyW'); await page.keyboard.press('KeyW'); await page.keyboard.press('KeyW');
     await wait(4000);
     await take('under way', 8);
+    // A view of her own ends the opening tour, whose camera never stands still: what is kept from one frame to the next
+    // (her shadows) is kept only under a camera that does.
+    await page.keyboard.press('Digit2');
+    await wait(3000);
+    await take('at the helm', 8);
     console.log('  hot, lying still:');
     for (const hot of still.hot) console.log(`    ${hot}`);
     await page.screenshot({ path: path.join(out, `minigame-${tag.replace('@', '-x')}-${level}.png`) }).catch(() => undefined);
