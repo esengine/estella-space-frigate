@@ -60,6 +60,7 @@ try {
             for (let tries = 0; tries < 400 && (now.shot < shot || (now.shot === shot && now.into < seconds)); tries++) { await step(6); now = await seen(); }
             if (now.shot !== shot) { problems.push(`view ${shot + 1} was over before it could be photographed at ${seconds} s`); break; }
             if (part === 'b') names.push(now.name);
+            if (process.env.ANCHORAGE_LINE && now.line?.length) console.log('LINE', part, JSON.stringify(now.line));
             heaves.push(now.heave);
             if (only < 0 || only === shot) await page.screenshot({ path: path.join(out, `${level}-${shot + 1}${part}-${now.name.toLowerCase().replace(/[^a-z]+/g, '-')}.png`), timeout: 60000 });
         }

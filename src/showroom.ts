@@ -34,12 +34,12 @@ export const ANCHORAGE: V = ANCHORAGE_SHAPE.at;
  * The views of her at anchor, each of something the engine's water does, in the anchorage's own coordinates: the sea's level is
  * nought, she lies at its origin with her bow to +z, and the way out to the open sea is toward +x and +z.
  */
-/** The view along the beach: from over the shallows a little way off it, coming in low toward the sand, looking along the surf. */
+/** The view along the beach: from in the surf, low over the white water, looking along the rows of it. */
 function shore(): Shot {
     const [bx, bz] = ANCHORAGE_SHAPE.beach, far = Math.hypot(bx, bz) || 1;
     const out = [-bx / far, -bz / far], along = [-out[1]!, out[0]!];
     const at = (off: number, by: number, y: number): V => [bx + out[0]! * off + along[0]! * by, y, bz + out[1]! * off + along[1]! * by];
-    return { name: 'THE SHORE', look: 'THE SWELL SHOALS OVER THE SHELF, BREAKS ON THE BEACH AND LEAVES ITS FOAM ON THE SAND', from: at(95, -70, 14), to: at(48, -30, 7), at: at(4, 70, 0), fov: 46, seconds: 9 };
+    return { name: 'THE SHORE', look: 'THE SWELL BREAKS WHERE THE WATER IS TOO SHALLOW TO CARRY IT, AND RUNS IN AS ROWS OF WHITE WATER', from: at(52, -68, 5), to: at(50, -47, 3.5), at: at(31, 71, 0.5), fov: 55, seconds: 9 };
 }
 
 export const SEA_SHOTS: readonly Shot[] = [
@@ -47,7 +47,7 @@ export const SEA_SHOTS: readonly Shot[] = [
     { name: 'THE SWELL', look: 'THE WAVES ARE GEOMETRY, AND SHE AND THE BUOYS RIDE THE HEIGHT THE SEA IS DRAWN WITH', from: [156, 5.5, 196], to: [132, 4.2, 158], at: [44, 6, 60], fov: 40, seconds: 9 },
     shore(),
     { name: 'RAIN ON THE WATER', look: 'THE WEATHER TURNS: THE SEA GREYS AND ROUGHENS, AND EVERY DROP LEAVES ITS RING', from: [70, 15, -44], to: [52, 10, -72], at: [8, 0, -28], fov: 40, seconds: 9 },
-    { name: 'UNDER THE SURFACE', look: 'THE SAME WATER FROM BELOW: THE SUN IN SHAFTS, ITS WEB ON THE BED, AND HER SHADOW SIXTY METRES DOWN', from: [30, 3, 26], to: [22, -4, 12], at: [0, -1, -10], fov: 55, seconds: 9 },
+    { name: 'UNDER THE SURFACE', look: 'THE SAME WATER FROM BELOW: THE SUN IN SHAFTS, THE SURFACE A CEILING, AND THE DEEP GOING DARK UNDER HER', from: [30, 3, 26], to: [22, -4, 12], at: [0, -1, -10], fov: 55, seconds: 9 },
 ];
 
 export type Place = 'dock' | 'anchorage';
@@ -57,7 +57,7 @@ export const PLACES: Record<Place, { title: string; at: V; shots: readonly Shot[
 };
 
 /** `asked` names a place asked for by a button on the glass, for a hand with no keyboard; the keys are read where the camera is placed. */
-export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place | '', since: 0, shot: 0, shots: SHOTS.length, title: '', name: '', look: '', into: 0, beacon: 0, afloat: 0, heave: 0, veil: 0, making: 0, waiting: '' };
+export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place | '', since: 0, shot: 0, shots: SHOTS.length, title: '', name: '', look: '', into: 0, beacon: 0, afloat: 0, heave: 0, veil: 0, making: 0, waiting: '', line: [] as number[][] };
 
 /**
  * How the anchorage is lit and what its sky does: the sun's way, what the sky gives, how deep her keel lies, and the weather it
@@ -67,7 +67,7 @@ export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place 
  */
 export const SEA_LOOK = {
     sun: [-0.52, -0.5, -0.69] as [number, number, number], sky: 0.5, reflection: 1,
-    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,rain', hold: 16.5, turn: 6, force: '',
+    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,rain', hold: 16.5, turn: 6, force: '',
 };
 
 /** How the hall is lit, as shares of what the scene gives its lamps and the way the sun comes in: a check may try others before she is shown. */
@@ -194,6 +194,18 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
                 done.add(m);
                 for (const [name, value] of tried) Material.setUniform(m, name, value);
             }
+        }
+        // A check may ask the sea what it is along a line (SEA_LOOK.line: from x, z to x, z in so many steps): how far from the
+        // shore each place is, how deep, how high the surface stands there now and how much of a breaker.
+        const line = SEA_LOOK.line;
+        if (line.length === 5 && waters) {
+            const rows: number[][] = [];
+            for (let i = 0; i <= line[4]!; i++) {
+                const x = line[0]! + (line[2]! - line[0]!) * i / line[4]!, z = line[1]! + (line[3]! - line[1]!) * i / line[4]!;
+                const at = waters.sample(ANCHORAGE[0] + x, level, ANCHORAGE[2] + z), breaker = waters.sampleBreaker(ANCHORAGE[0] + x, ANCHORAGE[2] + z);
+                rows.push([Math.round(waters.shoreAt(ANCHORAGE[0] + x, ANCHORAGE[2] + z) ?? 0), at ? Number(at.waterDepth.toFixed(1)) : -1, at ? Number((at.surface[1] - level).toFixed(2)) : 0, breaker ? Number(breaker.rise.toFixed(2)) : 0, breaker ? Number(breaker.strength.toFixed(2)) : 0]);
+            }
+            showroom.line = rows;
         }
         showroom.afloat = waters?.heightAt(ANCHORAGE[0], ANCHORAGE[2]) == null ? 0 : 1;
         if (moored !== null) {

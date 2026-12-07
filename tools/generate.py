@@ -1113,7 +1113,10 @@ def anchorage_ground():
     inland = np.minimum(inner, outer)
     # Under the water a shelf that falls away slowly from the beach, then the bay's floor; above it a beach, then hills.
     # No edge where the shelf meets the floor: seen through clear water a crease in the bed is a line drawn across the bay.
-    shelf = -64 * np.tanh(np.maximum(-inland, 0) * 0.16 / 64)
+    # A foreshore first: a few metres deep a hundred and fifty out, which is where a swell breaks in rows (a wave breaks in water about
+    # as deep as it is tall, so a steep beach has room for one breaker and a gentle one for a surf). Then the shelf falls to the bay.
+    out = np.maximum(-inland, 0)
+    shelf = -(4.2 * (1 - np.exp(-out / 70)) + 60 * np.tanh(np.maximum(out - 150, 0) * 0.16 / 60))
     hills = 50 + 170 * fbm(p / 520 + 1.7, 83, 5, ridged=True) ** 1.6
     rough = (fbm(p / 60 + 9.1, 97, 4) - 0.5) * 9
     land = 0.07 * np.minimum(np.maximum(inland, 0), 90) + sm(40, 420, inland) * hills + sm(30, 120, inland) * rough
@@ -1519,7 +1522,7 @@ def make_scene():
         'layers': [f'assets/anchorage/{name}.esterrainlayer' for name in ('grass', 'sand', 'scrub', 'rock')]}}])
     add('AnchorageWater', [transform((sea[0], 0, sea[2])), {'type': 'WaterZone', 'data': {
         'sizeX': a['size'], 'sizeZ': a['size'], 'resolution': 1024, 'material': 'assets/anchorage/water.esmaterial',
-        'waveLength': 120, 'waveSpeed': 1, 'waveDirection': 232, 'surf': 0.8, 'surfLength': 16, 'cellSize': 2, 'cells': 64, 'rings': 7,
+        'waveLength': 120, 'waveSpeed': 1, 'waveDirection': 232, 'surf': 1.0, 'surfLength': 24, 'cellSize': 2, 'cells': 64, 'rings': 7,
         'ripples': 128, 'rippleSize': 180, 'rippleSpeed': 7, 'rippleDamping': 0.8, 'foamFade': 0.4}}])
     add('AnchorageSea', [transform(sea), {'type': 'WaterBody', 'data': {'form': 0, 'waveHeight': 1.5, 'shoreWidth': 26}}])
     place = add('Anchorage', [transform(sea)])
