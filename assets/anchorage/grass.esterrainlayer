@@ -1,0 +1,12 @@
+{
+  "albedo": "assets/ground/grass.png",
+  "tile": 26,
+  "tint": [
+    0.4,
+    0.52,
+    0.22
+  ],
+  "roughness": 0.95,
+  "normalStrength": 1,
+  "heightBlend": 0.2
+}

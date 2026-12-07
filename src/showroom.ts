@@ -1,5 +1,8 @@
-import { Light, Transform } from 'esengine';
-import type { Entity, World } from 'esengine';
+import { Light, Material, MeshRenderer, PostProcessVolume, Transform, Weather, pendingShaders } from 'esengine';
+import type { App, Entity, PostProcessVolumeData, World } from 'esengine';
+import { TerrainsRes } from 'esengine/terrain';
+import { WatersRes } from 'esengine/water';
+import { ANCHORAGE_SHAPE } from './anchorageShape';
 import type { Rig } from './director';
 import { lookRotation } from './flight';
 import { foes } from './raiders';
@@ -24,8 +27,49 @@ export const SHOTS: readonly Shot[] = [
     { name: 'LOCAL EXPOSURE', look: 'THE DIM BACK OF THE HALL AND THE SUNLIT MOUTH, BOTH SEEN', from: [-36, 17, -68], to: [-35, 15.5, -38], at: [12, -2, 96], fov: 56, seconds: 9 },
 ];
 
-/** `asked` is raised by a button on the glass, for a hand with no keyboard; the key is read where the camera is placed. */
-export const showroom = { on: false, asked: false, since: 0, shot: 0, name: '', look: '', beacon: 0 };
+/** Where the sea anchorage stands in the scene (tools/generate.py ANCHORAGE): its sea's level, far above the field like the dock. */
+export const ANCHORAGE: V = ANCHORAGE_SHAPE.at;
+
+/**
+ * The views of her at anchor, each of something the engine's water does, in the anchorage's own coordinates: the sea's level is
+ * nought, she lies at its origin with her bow to +z, and the way out to the open sea is toward +x and +z.
+ */
+/** The view along the beach: from over the shallows a little way off it, coming in low toward the sand, looking along the surf. */
+function shore(): Shot {
+    const [bx, bz] = ANCHORAGE_SHAPE.beach, far = Math.hypot(bx, bz) || 1;
+    const out = [-bx / far, -bz / far], along = [-out[1]!, out[0]!];
+    const at = (off: number, by: number, y: number): V => [bx + out[0]! * off + along[0]! * by, y, bz + out[1]! * off + along[1]! * by];
+    return { name: 'THE SHORE', look: 'THE SWELL SHOALS OVER THE SHELF, BREAKS ON THE BEACH AND LEAVES ITS FOAM ON THE SAND', from: at(95, -70, 14), to: at(48, -30, 7), at: at(4, 70, 0), fov: 46, seconds: 9 };
+}
+
+export const SEA_SHOTS: readonly Shot[] = [
+    { name: 'THE ANCHORAGE', look: 'ONE SEA BAKED FROM THE GROUND UNDER IT: DEEP IN THE BAY, SHOALING TO THE BEACH, OPEN TO THE HORIZON', from: [-250, 64, -330], to: [-196, 44, -252], at: [10, 4, 30], fov: 50, seconds: 9 },
+    { name: 'THE SWELL', look: 'THE WAVES ARE GEOMETRY, AND SHE AND THE BUOYS RIDE THE HEIGHT THE SEA IS DRAWN WITH', from: [156, 5.5, 196], to: [132, 4.2, 158], at: [44, 6, 60], fov: 40, seconds: 9 },
+    shore(),
+    { name: 'RAIN ON THE WATER', look: 'THE WEATHER TURNS: THE SEA GREYS AND ROUGHENS, AND EVERY DROP LEAVES ITS RING', from: [70, 15, -44], to: [52, 10, -72], at: [8, 0, -28], fov: 40, seconds: 9 },
+    // A view from under the surface is left out until it is right: looking down into the deep bay it comes out brown and stippled
+    // where it should go to blue (tools/check-anchorage.mjs ANCHORAGE_SHOTS can put a camera there to look).
+];
+
+export type Place = 'dock' | 'anchorage';
+export const PLACES: Record<Place, { title: string; at: V; shots: readonly Shot[] }> = {
+    dock: { title: 'DRY DOCK', at: DOCK, shots: SHOTS },
+    anchorage: { title: 'SEA ANCHORAGE', at: ANCHORAGE, shots: SEA_SHOTS },
+};
+
+/** `asked` names a place asked for by a button on the glass, for a hand with no keyboard; the keys are read where the camera is placed. */
+export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place | '', since: 0, shot: 0, shots: SHOTS.length, title: '', name: '', look: '', into: 0, beacon: 0, afloat: 0, heave: 0, veil: 0, making: 0, waiting: '' };
+
+/**
+ * How the anchorage is lit and what its sky does: the sun's way, what the sky gives, how deep her keel lies, and the weather it
+ * goes through (the engine's presets, each held for `hold` seconds and turned to the next over `turn`: once round is all the
+ * views once). `force` holds one of them for a check to look at, and `water` is laid over the sea's material for a check to try
+ * another water before it is written down.
+ */
+export const SEA_LOOK = {
+    sun: [-0.52, -0.5, -0.69] as [number, number, number], sky: 0.5, reflection: 1,
+    seat: 4, patience: 120, haze: 0.00016, air: {} as Record<string, number>, water: {} as Record<string, number>, weather: 'clear,rain', hold: 12, turn: 6, force: '',
+};
 
 /** How the hall is lit, as shares of what the scene gives its lamps and the way the sun comes in: a check may try others before she is shown. */
 export const DOCK_LIGHT = { lamps: 1, sky: 0.1, sun: [-0.14, -0.28, -0.95] as [number, number, number] };
@@ -38,7 +82,8 @@ export const dockOpen = (online: boolean): boolean => !online && !ship.away && s
  * asked for again. What it returns is the camera for this frame, about the ship at the scene's origin like any other, or
  * null while she is at sea.
  */
-export function createShowroom(world: World): (dt: number, asked: boolean, open: boolean) => Rig | null {
+export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): (dt: number, asked: Place | '', open: boolean) => Rig | null {
+    const world: World = app.world;
     let hall: Entity | null = null, beacons: Entity[] = [];
     let peace = false, lit = -1;
     // The hall's own light: the sun in at its mouth, low and from one side, and next to nothing from the sky or the planet,
@@ -74,39 +119,182 @@ export function createShowroom(world: World): (dt: number, asked: boolean, open:
             }
         }
     };
-    const set = (on: boolean): void => {
+    // The anchorage: its ground and water stand in the scene by themselves, and are switched on with what lies in the bay.
+    const SEA = ['AnchorageGround', 'AnchorageWater', 'AnchorageSea', 'Anchorage'];
+    let sea: Entity[] = [], moored: Entity | null = null, buoys: Array<{ body: Entity; lamp: Entity | null; x: number; z: number }> = [];
+    let daylight: { volume: PostProcessVolumeData; sun: Record<string, unknown>; sunTurn: { x: number; y: number; z: number; w: number }; lights: Record<string, Record<string, unknown>> } | null = null;
+    let weather: Entity | null = null, forced = '', blink = -1;
+    const ride = { y: 0, pitch: 0, roll: 0 };
+    const PRESETS = ['clear', 'mist', 'overcast', 'rain', 'storm', 'snow'];
+    // Day over the sea, on the lens the voyage uses: the engine's sky and its haze in place of the stars, the sun from over the
+    // open water. The weather is the engine's too, and turns the sun, the sky, the fog, the rain and the sea's own state together.
+    const daylit = (on: boolean): void => {
+        const camera = world.findEntityByName('Camera'), sun = world.findEntityByName('Sun');
+        if (camera === null || sun === null) return;
+        if (on) {
+            const volume = world.get(camera, PostProcessVolume);
+            daylight = { volume, sun: { ...world.get(sun, Light) }, sunTurn: { ...world.get(sun, Transform).rotation }, lights: {} };
+            // The voyage's lens is made for a black sky: hard contrast, a wide glow round every light, grain, and an edge drawn round every
+            // bright point (which rings each glint of the sun on the water in black). By day it is put by.
+            const effects = volume.effects.filter((e) => e.type !== 'skyAtmosphere' && e.type !== 'heightFog').map((e) => {
+                if (e.type === 'nebula' || e.type === 'starfield' || e.type === 'filmGrain' || e.type === 'sharpen') return { ...e, enabled: false };
+                if (e.type === 'bloom') return { ...e, uniforms: { ...e.uniforms, u_threshold: 1, u_intensity: 0.25 } };
+                if (e.type === 'colorGrade') return { ...e, uniforms: { ...e.uniforms, u_exposure: 0, u_contrast: 1.04, u_saturation: 1.05 } };
+                if (e.type === 'vignette') return { ...e, uniforms: { ...e.uniforms, u_intensity: 0.2 } };
+                return e;
+            });
+            world.insert(camera, PostProcessVolume, { ...volume, effects: [
+                { type: 'skyAtmosphere', enabled: true, uniforms: {
+                    u_planetRadius: 0, u_unitsPerKm: 1000, u_altitude: 0.02, u_intensity: 1.1, u_haze: 0.6, u_clouds: 0.3, u_cloudBase: 1.8, u_cloudThickness: 1.2,
+                    u_lightScene: 1, u_panorama: 0, u_groundAlbedo: 0.2, u_sunBrightness: 30, u_followSun: 1, ...SEA_LOOK.air } },
+                { type: 'heightFog', enabled: true, uniforms: {
+                    u_density: SEA_LOOK.haze, u_heightFalloff: 0.004, u_baseHeight: ANCHORAGE[1], u_planetRadius: 0, u_startDistance: 300, u_maxOpacity: 0.85, u_followSun: 1, u_inscatter: 0.7, u_skyFog: 0.3 },
+                  colors: { u_fogColor: { r: 0.62, g: 0.73, b: 0.86, a: 1 } } },
+                ...effects,
+                // The eye's own adjustment, which the weather leans on: without it a wet sky is a dark picture.
+                { type: 'autoExposure', enabled: true, uniforms: { u_bias: 0, u_speedDown: 3, u_minEV: -2, u_maxEV: 2 } },
+            ] });
+            world.update(sun, Transform, (t) => { t.rotation = lookRotation([0, 0, 0], [...SEA_LOOK.sun]); });
+            for (const [name, to] of Object.entries({ Sky: { intensity: SEA_LOOK.sky, reflectionScale: SEA_LOOK.reflection, color: { r: 0.66, g: 0.78, b: 1, a: 1 } }, Rim: { intensity: 0 }, PlanetShine: { intensity: 0 } })) {
+                const fill = world.findEntityByName(name);
+                if (fill === null) continue;
+                daylight.lights[name] = { ...world.get(fill, Light) };
+                world.insert(fill, Light, { ...world.get(fill, Light), ...to });
+            }
+        } else if (daylight) {
+            // The weather goes first, and what it was driving is put back as the voyage had it.
+            if (weather !== null && world.valid(weather)) world.despawn(weather);
+            weather = null;
+            world.insert(camera, PostProcessVolume, daylight.volume);
+            world.insert(sun, Light, daylight.sun as never);
+            const was = daylight.sunTurn;
+            world.update(sun, Transform, (t) => { t.rotation = was; });
+            for (const [name, light] of Object.entries(daylight.lights)) {
+                const fill = world.findEntityByName(name);
+                if (fill !== null) world.insert(fill, Light, light as never);
+            }
+            daylight = null;
+        }
+    };
+    // She and the buoys ride the sea: each is put at the height the water is drawn with there, and leans as it slopes.
+    const float = (dt: number): void => {
+        const waters = app.getResource(WatersRes);
+        const level = ANCHORAGE[1], ease = Math.min(1, dt * 2.2);
+        const h = (x: number, z: number): number => (waters?.heightAt(ANCHORAGE[0] + x, ANCHORAGE[2] + z) ?? level) - level;
+        const tried = Object.entries(SEA_LOOK.water);
+        if (tried.length) {
+            const done = new Set<number>();
+            for (const e of world.getEntitiesWithComponents([MeshRenderer])) {
+                const m = world.get(e, MeshRenderer).material;
+                if (!m || done.has(m) || Material.getUniform(m, 'u_causticRect') === undefined) continue;
+                done.add(m);
+                for (const [name, value] of tried) Material.setUniform(m, name, value);
+            }
+        }
+        showroom.afloat = waters?.heightAt(ANCHORAGE[0], ANCHORAGE[2]) == null ? 0 : 1;
+        if (moored !== null) {
+            const bow = h(0, 46), stern = h(0, -46), port = h(-13, 0), starboard = h(13, 0);
+            ride.y += ((bow + stern + port + starboard + 2 * h(0, 0)) / 6 - ride.y) * ease;
+            ride.pitch += (-Math.atan2(bow - stern, 92) - ride.pitch) * ease;
+            ride.roll += (Math.atan2(starboard - port, 26) - ride.roll) * ease;
+            showroom.heave = ride.y;
+            const qx = Math.sin(ride.pitch / 2), qz = Math.sin(ride.roll / 2), qw = Math.sqrt(Math.max(0, 1 - qx * qx - qz * qz));
+            world.update(moored, Transform, (t) => { t.position = { x: 0, y: ride.y + SEA_LOOK.seat, z: 0 }; t.rotation = { x: qx, y: 0, z: qz, w: qw }; });
+        }
+        const beat = Math.round(Math.max(0, Math.sin(ship.time * 3.1)) ** 4 * 10) / 10;
+        for (const buoy of buoys) {
+            const at = waters?.sample(ANCHORAGE[0] + buoy.x, level, ANCHORAGE[2] + buoy.z);
+            const n = at?.normal ?? [0, 1, 0], y = (at?.surface[1] ?? level) - level;
+            const norm = Math.hypot(n[2], n[0], 1 + n[1]) || 1;
+            world.update(buoy.body, Transform, (t) => { t.position = { x: buoy.x, y, z: buoy.z }; t.rotation = { x: n[2] / norm, y: 0, z: -n[0] / norm, w: (1 + n[1]) / norm }; });
+            if (beat !== blink && buoy.lamp !== null) world.update(buoy.lamp, Light, (l) => { l.intensity = 2.4 * beat; });
+        }
+        blink = beat;
+        if (weather !== null && SEA_LOOK.force !== forced && world.valid(weather)) {
+            forced = SEA_LOOK.force;
+            const held = PRESETS.indexOf(forced);
+            if (held >= 0) world.update(weather, Weather, (w) => { w.sequence = ''; w.target = held; w.progress = 0; w.duration = 2; });
+        }
+    };
+    // The sea is made when she comes to it: its ground read and paged in, its water baked from that ground, and the shaders both
+    // draw with compiled. Until all of it is there the picture is veiled, and the views' clock is not started.
+    let made = false, quiet = 0, came = 0, cameAt = 0;
+    const making = (dt: number): void => {
+        const terrains = app.getResource(TerrainsRes), waters = app.getResource(WatersRes);
+        const left = (terrains?.toPrepare ?? 0) + pendingShaders(app) + (waters?.baking ? 1 : 0) + (waters?.heightAt(ANCHORAGE[0], ANCHORAGE[2]) == null ? 1 : 0);
+        showroom.making = left;
+        showroom.waiting = `ground ${terrains?.toPrepare ?? 0}  shaders ${pendingShaders(app)}  bake ${waters?.baking ? 1 : 0}`;
+        quiet = left === 0 ? quiet + dt : 0;
+        // A machine that never says it is done is shown what it has after a while, by the clock on the wall: the program the distant
+        // water is drawn with is a long one, and a slow compiler has been seen to take most of a minute over it.
+        if ((quiet > 0.5 && ship.time - came > 1.5) || performance.now() - cameAt > SEA_LOOK.patience * 1000) {
+            made = true;
+            // Its weather starts with the views, so each view has the sky it was made for.
+            weather = world.spawn('AnchorageWeather');
+            world.insert(weather, Weather, { preset: PRESETS.indexOf(SEA_LOOK.weather.split(',')[0]!), sequence: SEA_LOOK.weather, hold: SEA_LOOK.hold, duration: SEA_LOOK.turn, drive: 255 });
+            forced = '';
+        } else showroom.since = ship.time;
+    };
+    const set = (on: boolean, place: Place = showroom.place): void => {
+        made = place === 'dock';
+        quiet = 0;
+        came = ship.time;
+        cameAt = performance.now();
+        showroom.veil = on && !made ? 1 : 0;
         showroom.on = on;
+        showroom.place = place;
         showroom.since = ship.time;
-        if (hall !== null) world.setEntitySelfActive(hall, on);
-        relight(on);
+        showroom.shots = PLACES[place].shots.length;
+        showroom.title = PLACES[place].title;
+        if (place === 'dock') {
+            if (hall !== null) world.setEntitySelfActive(hall, on);
+            relight(on);
+        } else {
+            for (const e of sea) world.setEntitySelfActive(e, on);
+            hideSpace(on);
+            daylit(on);
+        }
         if (on) { peace = foes.peace; foes.peace = true; } else foes.peace = peace;
     };
-    return (_dt, asked, open) => {
+    return (dt, asked, open) => {
         if (hall === null) {
             hall = world.findEntityByName('Hangar');
             if (hall === null) return null;
             beacons = [0, 1].map((i) => world.findEntityByName(`HangarBeacon${i}`)).filter((e): e is Entity => e !== null);
             world.setEntitySelfActive(hall, false);
+            sea = SEA.map((name) => world.findEntityByName(name)).filter((e): e is Entity => e !== null);
+            for (const e of sea) world.setEntitySelfActive(e, false);
+            moored = world.findEntityByName('AnchorageShip');
+            buoys = ANCHORAGE_SHAPE.buoys.flatMap(([x, z], i) => {
+                const body = world.findEntityByName(`AnchorageBuoy${i}`);
+                return body === null ? [] : [{ body, lamp: world.findEntityByName(`AnchorageBuoyLamp${i}`), x, z }];
+            });
         }
         if (showroom.on && !open) set(false);
-        else if (asked && (open || showroom.on)) set(!showroom.on);
+        else if (asked && showroom.on) set(false);
+        else if (asked && open && (asked === 'dock' || sea.length === SEA.length)) set(true, asked);
         if (!showroom.on) return null;
 
+        if (!made) making(dt);
+        showroom.veil = made ? Math.max(0, showroom.veil - dt * 1.6) : 1;
+        const { at: home, shots } = PLACES[showroom.place];
         const since = ship.time - showroom.since;
-        const whole = SHOTS.reduce((sum, shot) => sum + shot.seconds, 0);
+        const whole = shots.reduce((sum, shot) => sum + shot.seconds, 0);
         let left = since % whole, index = 0;
-        while (left >= SHOTS[index]!.seconds) { left -= SHOTS[index]!.seconds; index++; }
-        const shot = SHOTS[index]!;
-        Object.assign(showroom, { shot: index, name: shot.name, look: shot.look });
-        // The mouth's beacons turn: one, then the other. In tenths, so a light is written a few times a second.
-        const beat = Math.round(Math.max(0, Math.sin(ship.time * 2.6)) * 10) / 10;
-        if (beat !== lit) {
-            lit = beat;
-            beacons.forEach((beacon, i) => world.update(beacon, Light, (l) => { l.intensity = 3 * (i === 0 ? beat : Math.round(Math.max(0, -Math.sin(ship.time * 2.6)) * 10) / 10); }));
-        }
-        showroom.beacon = beat;
+        while (left >= shots[index]!.seconds) { left -= shots[index]!.seconds; index++; }
+        const shot = shots[index]!;
+        Object.assign(showroom, { shot: index, name: shot.name, look: shot.look, into: left });
+        if (showroom.place === 'dock') {
+            // The mouth's beacons turn: one, then the other. In tenths, so a light is written a few times a second.
+            const beat = Math.round(Math.max(0, Math.sin(ship.time * 2.6)) * 10) / 10;
+            if (beat !== lit) {
+                lit = beat;
+                beacons.forEach((beacon, i) => world.update(beacon, Light, (l) => { l.intensity = 3 * (i === 0 ? beat : Math.round(Math.max(0, -Math.sin(ship.time * 2.6)) * 10) / 10); }));
+            }
+            showroom.beacon = beat;
+        } else float(dt);
         const k = left / shot.seconds, eased = k * k * (3 - 2 * k);
-        const eye = shot.from.map((c, i) => DOCK[i]! + c + (shot.to[i]! - c) * eased) as unknown as [number, number, number];
-        return { eye, target: [DOCK[0] + shot.at[0], DOCK[1] + shot.at[1], DOCK[2] + shot.at[2]], fov: shot.fov };
+        const eye = shot.from.map((c, i) => home[i]! + c + (shot.to[i]! - c) * eased) as unknown as [number, number, number];
+        return { eye, target: [home[0] + shot.at[0], home[1] + shot.at[1], home[2] + shot.at[2]], fov: shot.fov };
     };
 }

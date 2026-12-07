@@ -25,7 +25,7 @@ import { FIT, refit, refitDue } from './refit';
 import { buildSettings, graphics } from './hudSettings';
 import { buildFeedback, feedback } from './hudFeedback';
 import { buildScope } from './hudScope';
-import { DOCK_LIGHT, SHOTS as DOCK_SHOTS, dockOpen, showroom } from './showroom';
+import { DOCK_LIGHT, SEA_LOOK, SEA_SHOTS, dockOpen, showroom } from './showroom';
 import { wrecks } from './wrecks';
 import { installHudEffects } from './hudEffects';
 import { buildTargets } from './hudTargets';
@@ -42,7 +42,7 @@ const BOOT_SECONDS = 2.6;
 
 type Loaded = { textures: Textures; fonts: { regular: number; strong: number } };
 
-const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, fit: FIT, feedback: feedback, wrecks: wrecks, showroom: showroom, dockLight: DOCK_LIGHT, planetWeather: PLANET_WEATHER, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
+const state = { ready: false, loadMs: 0, error: '', waypointClamped: true, selected: -1, current: -1, locked: false, booted: false, mining: mining, tuning: MINING, contract: contract, online: online, pilots: pilotsSeen, berthMark: berthSeen, director, stationShown: { credits: '', sell: '', canSell: false }, refit: refit, fit: FIT, feedback: feedback, wrecks: wrecks, showroom: showroom, dockLight: DOCK_LIGHT, seaLook: SEA_LOOK, seaShots: SEA_SHOTS, planetWeather: PLANET_WEATHER, refitSpots: {} as Record<string, { x: number; y: number }>, stationSpots: {} as Record<string, { x: number; y: number }>, helm: helm, guns: guns, foes: foes, ship: ship, fall: fall, kindAt: (index: number): number => systemAt(index).surface.kind, picks: [] as { index: number; x: number; y: number }[], spots: {} as Record<string, { x: number; y: number }> };
 
 export function installHud(app: App): void {
     let loading: Promise<Loaded> | null = null;
@@ -235,7 +235,10 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
     const DOCKING = { w: 104, h: 24, right: 218, top: 68 };
     const dockCap = sliced(root, 'DockOpen', { left: 0, top: DOCKING.top, width: DOCKING.w, height: DOCKING.h }, textures.keycap, 9, rgb(ICE, 0.55));
     const dockText = label(dockCap, 'DockOpenText', { left: 0, top: 0, width: DOCKING.w, height: DOCKING.h - 2 }, { size: 10, color: rgb(HAZE), align: TextAlign.Center, spacing: 1.4, content: 'Y  DRY DOCK' });
-    let caption: { title: Entity; look: Entity; note: Entity; back: Entity; backText: Entity } | null = null;
+    // And the way to the sea anchorage, under it.
+    const seaCap = sliced(root, 'SeaOpen', { left: 0, top: DOCKING.top + DOCKING.h + 6, width: DOCKING.w, height: DOCKING.h }, textures.keycap, 9, rgb(ICE, 0.55));
+    const seaText = label(seaCap, 'SeaOpenText', { left: 0, top: 0, width: DOCKING.w, height: DOCKING.h - 2 }, { size: 10, color: rgb(HAZE), align: TextAlign.Center, spacing: 1.4, content: 'I  ANCHORAGE' });
+    let caption: { veil: Entity; title: Entity; look: Entity; note: Entity; back: Entity; backText: Entity } | null = null;
     const desk = buildHelm(kit, targets.probe);
     const settings = buildSettings(app, kit);
     const battery = buildGunnery(kit, log, targets.probe);
@@ -468,33 +471,38 @@ function build(app: App, world: World, { textures, fonts }: Loaded, contacts: Ro
         react(frame);
         {
             const open = dockOpen(online.enabled), left = across - DOCKING.right;
-            const over = open && !showroom.on && frame.pointer.left >= left && frame.pointer.left <= left + DOCKING.w && frame.pointer.top >= DOCKING.top && frame.pointer.top <= DOCKING.top + DOCKING.h;
-            place(dockCap, left, DOCKING.top);
-            fade(dockCap, open ? 1 : 0.3);
-            ink(dockCap, rgb(ICE, over ? 0.95 : 0.55), UIVisual);
-            ink(dockText, over ? rgb(ICE) : rgb(HAZE));
-            if (over && frame.click) { showroom.asked = true; frame.click = null; }
+            for (const [cap, text, top, where] of [[dockCap, dockText, DOCKING.top, 'dock'], [seaCap, seaText, DOCKING.top + DOCKING.h + 6, 'anchorage']] as const) {
+                const over = open && !showroom.on && frame.pointer.left >= left && frame.pointer.left <= left + DOCKING.w && frame.pointer.top >= top && frame.pointer.top <= top + DOCKING.h;
+                place(cap, left, top);
+                fade(cap, open ? 1 : 0.3);
+                ink(cap, rgb(ICE, over ? 0.95 : 0.55), UIVisual);
+                ink(text, over ? rgb(ICE) : rgb(HAZE));
+                if (over && frame.click) { showroom.asked = where; frame.click = null; }
+            }
             // What is said of her there, on a canvas of its own (hudEffects): which of the engine's work the view is of.
             const showRoot = caption === null ? world.findEntityByName('HudShowRoot') : null;
             if (showRoot !== null) {
                 const back = sliced(showRoot, 'DockBack', { left: 0, top: 820, width: 220, height: 30 }, textures.keycap, 9, rgb(AMBER, 0.8));
                 caption = {
+                    // Drawn first, so under what is written: the picture is covered while a place is being made.
+                    veil: solid(showRoot, 'DockVeil', { left: 0, right: 0, top: 0, bottom: 0 }, rgb(0x04070b)),
                     title: label(showRoot, 'DockTitle', { left: 60, top: 56, width: 900, height: 34 }, { size: 28, color: rgb(ICE), spacing: 5 }),
                     look: label(showRoot, 'DockLook', { left: 60, top: 96, width: 1100, height: 18 }, { size: 12, color: rgb(AMBER), spacing: 2.4 }),
                     note: label(showRoot, 'DockNote', { left: 60, top: 122, width: 1100, height: 16 }, { size: 10, color: rgb(HAZE), spacing: 1.8, strong: false }),
-                    back, backText: label(back, 'DockBackText', { left: 0, top: 0, width: 220, height: 28 }, { size: 12, color: rgb(AMBER), align: TextAlign.Center, spacing: 1.8, content: 'Y   BACK TO THE HELM' }),
+                    back, backText: label(back, 'DockBackText', { left: 0, top: 0, width: 220, height: 28 }, { size: 12, color: rgb(AMBER), align: TextAlign.Center, spacing: 1.8, content: 'BACK TO THE HELM' }),
                 };
-                for (const part of [caption.title, caption.look, caption.note, caption.back]) fade(part, 0);
+                for (const part of [caption.veil, caption.title, caption.look, caption.note, caption.back]) fade(part, 0);
             }
             if (caption) {
                 const backLeft = across / 2 - 110;
                 for (const part of [caption.title, caption.look, caption.note, caption.back]) fade(part, showroom.on ? 1 : 0);
+                fade(caption.veil, showroom.on ? showroom.veil : 0);
                 if (showroom.on) {
                     say(caption.title, showroom.name);
                     say(caption.look, showroom.look);
-                    say(caption.note, graphics.level === 'low' ? 'DRY DOCK   AT THE LOW LEVEL REFLECTIONS AND BOUNCED LIGHT ARE LEFT OUT' : `DRY DOCK   VIEW ${showroom.shot + 1} / ${DOCK_SHOTS.length}`);
+                    say(caption.note, graphics.level === 'low' && showroom.place === 'dock' ? 'DRY DOCK   AT THE LOW LEVEL REFLECTIONS AND BOUNCED LIGHT ARE LEFT OUT' : showroom.veil >= 1 ? `${showroom.title}   MAKING THE SEA FROM ITS GROUND` : `${showroom.title}   VIEW ${showroom.shot + 1} / ${showroom.shots}`);
                     place(caption.back, backLeft, 820);
-                    if (frame.click && frame.click.left >= backLeft && frame.click.left <= backLeft + 220 && frame.click.top >= 820 && frame.click.top <= 850) { showroom.asked = true; frame.click = null; }
+                    if (frame.click && frame.click.left >= backLeft && frame.click.left <= backLeft + 220 && frame.click.top >= 820 && frame.click.top <= 850) { showroom.asked = showroom.place; frame.click = null; }
                 }
             }
         }

@@ -121,7 +121,6 @@ let welcomed = 0;
         const gunnery = createGunnery(app);
         const impacts = createImpacts(app);
         const raiders = createRaiders(app);
-        const dock = createShowroom(app.world);
         const parked = new Map<Entity, { x: number; y: number; z: number }>();
         const spaceOnly = (world: World): Entity[] => {
             const out: Entity[] = [];
@@ -153,25 +152,27 @@ let welcomed = 0;
         let mapMaker: ReturnType<typeof worldMapMaker> | null = null;
         let mapOf = -1;
         let mapTexture = 0;
+        const hideSpace = (world: World, hidden: boolean): void => {
+            const ringed = systemAt(ship.system).ring !== null;
+            for (const name of BODY) world.update(get(world, name), MeshRenderer, (m) => { m.enabled = !hidden && (name !== 'Ring' || ringed); });
+            for (const e of spaceOnly(world)) {
+                if (hidden) {
+                    const at = world.get(e, Transform).position;
+                    parked.set(e, { ...at });
+                    world.update(e, Transform, (t) => { t.position = { x: at.x + 1e6, y: at.y + 1e6, z: at.z + 1e6 }; });
+                } else {
+                    const at = parked.get(e);
+                    if (at) world.update(e, Transform, (t) => { t.position = { ...at }; });
+                }
+            }
+            if (!hidden) parked.clear();
+            for (const name of GATES) world.update(get(world, name), Transform, (t) => { const size = hidden ? 0.0001 : 1; t.scale = { x: size, y: size, z: size }; });
+        };
+        const dock = createShowroom(app, (hidden) => hideSpace(app.world, hidden));
         const planetfall = createPlanetfall({
             tintFlora,
             parts: (world) => BODY.map((name) => get(world, name)),
-            hideSpace: (world, hidden) => {
-                const ringed = systemAt(ship.system).ring !== null;
-                for (const name of BODY) world.update(get(world, name), MeshRenderer, (m) => { m.enabled = !hidden && (name !== 'Ring' || ringed); });
-                for (const e of spaceOnly(world)) {
-                    if (hidden) {
-                        const at = world.get(e, Transform).position;
-                        parked.set(e, { ...at });
-                        world.update(e, Transform, (t) => { t.position = { x: at.x + 1e6, y: at.y + 1e6, z: at.z + 1e6 }; });
-                    } else {
-                        const at = parked.get(e);
-                        if (at) world.update(e, Transform, (t) => { t.position = { ...at }; });
-                    }
-                }
-                if (!hidden) parked.clear();
-                for (const name of GATES) world.update(get(world, name), Transform, (t) => { const size = hidden ? 0.0001 : 1; t.scale = { x: size, y: size, z: size }; });
-            },
+            hideSpace,
         });
 
         const mix = (a: number, b: number, k: number): number => a + (b - a) * k;
@@ -283,7 +284,8 @@ let welcomed = 0;
             const dt = Math.min(time.delta, 0.05);
             clock += dt;
 
-            wanted = helm.order;
+            // Shown in the dry dock or at the anchorage she heaves to: the voyage waits where it was, and does not carry her into a jump or down onto a world.
+            wanted = showroom.on ? 0 : helm.order;
             if (online.enabled) throttle = ship.throttle;
             else { const engine = { throttle, speed: ship.speed }; driveShip(engine, wanted, dt); throttle = engine.throttle; ship.speed = engine.speed; }
 
@@ -396,8 +398,8 @@ let welcomed = 0;
                 }
             }
             // Shown in the dry dock, the camera is the dock's: it goes round her there, far above where she sails.
-            const docked = dock(dt, struck('KeyY') || showroom.asked, dockOpen(online.enabled));
-            showroom.asked = false;
+            const docked = dock(dt, struck('KeyY') ? 'dock' : struck('KeyI') ? 'anchorage' : showroom.asked, dockOpen(online.enabled));
+            showroom.asked = '';
             if (docked) {
                 staged = docked;
                 cam.position = { x: docked.eye[0], y: docked.eye[1], z: docked.eye[2] };

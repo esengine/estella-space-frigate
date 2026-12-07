@@ -1,0 +1,12 @@
+{
+  "albedo": "assets/ground/rock.png",
+  "tile": 30,
+  "tint": [
+    0.5,
+    0.46,
+    0.41
+  ],
+  "roughness": 0.82,
+  "normalStrength": 1,
+  "heightBlend": 0.2
+}

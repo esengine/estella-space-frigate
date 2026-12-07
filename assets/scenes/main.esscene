@@ -342,7 +342,7 @@
     163,
     165,
     167,
-    283
+    321
    ],
    "visible": true,
    "components": [
@@ -11186,6 +11186,1554 @@
   },
   {
    "id": 204,
+   "name": "AnchorageGround",
+   "parent": null,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 29910,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "Terrain",
+     "data": {
+      "sizeX": 2560,
+      "sizeZ": 2560,
+      "height": 330,
+      "cellSize": 4,
+      "detail": 1,
+      "heightmap": "assets/anchorage/height.png",
+      "heightmapFormat": 1,
+      "splatmap": "assets/anchorage/splat.png",
+      "material": "assets/anchorage/ground.esmaterial",
+      "layers": [
+       "assets/anchorage/grass.esterrainlayer",
+       "assets/anchorage/sand.esterrainlayer",
+       "assets/anchorage/scrub.esterrainlayer",
+       "assets/anchorage/rock.esterrainlayer"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "id": 205,
+   "name": "AnchorageWater",
+   "parent": null,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "WaterZone",
+     "data": {
+      "sizeX": 2560,
+      "sizeZ": 2560,
+      "resolution": 1024,
+      "material": "assets/anchorage/water.esmaterial",
+      "waveLength": 120,
+      "waveSpeed": 1,
+      "waveDirection": 232,
+      "surf": 0.8,
+      "surfLength": 16,
+      "cellSize": 2,
+      "cells": 64,
+      "rings": 7,
+      "ripples": 128,
+      "rippleSize": 180,
+      "rippleSpeed": 7,
+      "rippleDamping": 0.8,
+      "foamFade": 0.4
+     }
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "name": "AnchorageSea",
+   "parent": null,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 30000,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "WaterBody",
+     "data": {
+      "form": 0,
+      "waveHeight": 1.5,
+      "shoreWidth": 26
+     }
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "name": "Anchorage",
+   "parent": null,
+   "children": [
+    208,
+    221,
+    224,
+    227,
+    230,
+    233,
+    236,
+    237,
+    238,
+    239,
+    240,
+    241
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 30000,
+       "z": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "name": "AnchorageShip",
+   "parent": 207,
+   "children": [
+    209,
+    211,
+    213,
+    215,
+    217,
+    219
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "name": "AnchorageHull",
+   "parent": 208,
+   "children": [
+    210
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/frigate.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/frigate.esmaterial",
+      "texture": "assets/models/frigate_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "name": "AnchorageHullAft",
+   "parent": 209,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/frigate-aft.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/frigate-aft.esmaterial",
+      "texture": "assets/models/frigate-aft_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "name": "AnchorageTurretA",
+   "parent": 208,
+   "children": [
+    212
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 3.0999999999999996,
+       "z": 27
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "name": "AnchorageGunsA",
+   "parent": 211,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "name": "AnchorageTurretB",
+   "parent": 208,
+   "children": [
+    214
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 4.3999999999999995,
+       "z": 13
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "name": "AnchorageGunsB",
+   "parent": 213,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "name": "AnchorageTurretP",
+   "parent": 208,
+   "children": [
+    216
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 6.6,
+       "y": 6.390909090909091,
+       "z": -12
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "name": "AnchorageGunsP",
+   "parent": 215,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "name": "AnchorageTurretS",
+   "parent": 208,
+   "children": [
+    218
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -6.6,
+       "y": 6.390909090909091,
+       "z": -12
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "name": "AnchorageGunsS",
+   "parent": 217,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 219,
+   "name": "AnchorageTurretV",
+   "parent": 208,
+   "children": [
+    220
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": -5.428571428571428,
+       "z": 10
+      },
+      "rotation": {
+       "x": 0,
+       "y": 0,
+       "z": 1,
+       "w": 0
+      },
+      "scale": {
+       "x": 1.25,
+       "y": 1.25,
+       "z": 1.25
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/turret.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/turret.esmaterial",
+      "texture": "assets/models/turret_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 220,
+   "name": "AnchorageGunsV",
+   "parent": 219,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0.95,
+       "z": 1.7
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/guns.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/guns.esmaterial",
+      "texture": "assets/models/guns_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 221,
+   "name": "AnchorageBuoy0",
+   "parent": 207,
+   "children": [
+    222,
+    223
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 96,
+       "y": 0,
+       "z": 122
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/buoy.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/buoy.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 222,
+   "name": "AnchorageBuoyGlass0",
+   "parent": 221,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 4.9,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.32,
+       "y": 0.32,
+       "z": 0.32
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/flare.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": false,
+      "opaque": false,
+      "cullBackfaces": true,
+      "castShadows": false,
+      "layer": 2,
+      "material": "assets/materials/flare-bolt.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 223,
+   "name": "AnchorageBuoyLamp0",
+   "parent": 221,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 5.0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.42,
+       "b": 0.06,
+       "a": 1
+      },
+      "intensity": 0,
+      "radius": 40,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 224,
+   "name": "AnchorageBuoy1",
+   "parent": 207,
+   "children": [
+    225,
+    226
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -104,
+       "y": 0,
+       "z": 96
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/buoy.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/buoy.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 225,
+   "name": "AnchorageBuoyGlass1",
+   "parent": 224,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 4.9,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.32,
+       "y": 0.32,
+       "z": 0.32
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/flare.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": false,
+      "opaque": false,
+      "cullBackfaces": true,
+      "castShadows": false,
+      "layer": 2,
+      "material": "assets/materials/flare-bolt.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 226,
+   "name": "AnchorageBuoyLamp1",
+   "parent": 224,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 5.0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.42,
+       "b": 0.06,
+       "a": 1
+      },
+      "intensity": 0,
+      "radius": 40,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 227,
+   "name": "AnchorageBuoy2",
+   "parent": 207,
+   "children": [
+    228,
+    229
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 132,
+       "y": 0,
+       "z": -84
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/buoy.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/buoy.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 228,
+   "name": "AnchorageBuoyGlass2",
+   "parent": 227,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 4.9,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.32,
+       "y": 0.32,
+       "z": 0.32
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/flare.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": false,
+      "opaque": false,
+      "cullBackfaces": true,
+      "castShadows": false,
+      "layer": 2,
+      "material": "assets/materials/flare-bolt.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 229,
+   "name": "AnchorageBuoyLamp2",
+   "parent": 227,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 5.0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.42,
+       "b": 0.06,
+       "a": 1
+      },
+      "intensity": 0,
+      "radius": 40,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 230,
+   "name": "AnchorageBuoy3",
+   "parent": 207,
+   "children": [
+    231,
+    232
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -128,
+       "y": 0,
+       "z": -112
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/buoy.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/buoy.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 231,
+   "name": "AnchorageBuoyGlass3",
+   "parent": 230,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 4.9,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.32,
+       "y": 0.32,
+       "z": 0.32
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/flare.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": false,
+      "opaque": false,
+      "cullBackfaces": true,
+      "castShadows": false,
+      "layer": 2,
+      "material": "assets/materials/flare-bolt.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 232,
+   "name": "AnchorageBuoyLamp3",
+   "parent": 230,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 5.0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.42,
+       "b": 0.06,
+       "a": 1
+      },
+      "intensity": 0,
+      "radius": 40,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 233,
+   "name": "AnchorageBuoy4",
+   "parent": 207,
+   "children": [
+    234,
+    235
+   ],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 30,
+       "y": 0,
+       "z": 246
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/buoy.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/buoy.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 234,
+   "name": "AnchorageBuoyGlass4",
+   "parent": 233,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 4.9,
+       "z": 0
+      },
+      "scale": {
+       "x": 0.32,
+       "y": 0.32,
+       "z": 0.32
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/flare.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": false,
+      "opaque": false,
+      "cullBackfaces": true,
+      "castShadows": false,
+      "layer": 2,
+      "material": "assets/materials/flare-bolt.esmaterial"
+     }
+    }
+   ]
+  },
+  {
+   "id": 235,
+   "name": "AnchorageBuoyLamp4",
+   "parent": 233,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 5.0,
+       "z": 0
+      }
+     }
+    },
+    {
+     "type": "Light",
+     "data": {
+      "type": 0,
+      "color": {
+       "r": 1.0,
+       "g": 0.42,
+       "b": 0.06,
+       "a": 1
+      },
+      "intensity": 0,
+      "radius": 40,
+      "enabled": true,
+      "meshShadows": false
+     }
+    }
+   ]
+  },
+  {
+   "id": 236,
+   "name": "AnchorageStack0",
+   "parent": 207,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -236,
+       "y": 23.1,
+       "z": 150
+      },
+      "rotation": {
+       "x": -0.4347457680153424,
+       "y": -0.6259800826085367,
+       "z": 0.5920772133531894,
+       "w": 0.26189621379103883
+      },
+      "scale": {
+       "x": 21.08,
+       "y": 21.599999999999998,
+       "z": 21.08
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/rock-a.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/rock-a.esmaterial",
+      "texture": "assets/models/rock-a_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 237,
+   "name": "AnchorageStack1",
+   "parent": 207,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -296,
+       "y": 14.63,
+       "z": 96
+      },
+      "rotation": {
+       "x": -0.21732159098215495,
+       "y": -0.791977017802897,
+       "z": 0.11454195006576576,
+       "w": -0.5589488984157196
+      },
+      "scale": {
+       "x": 13.64,
+       "y": 13.68,
+       "z": 13.64
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/rock-b.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/rock-b.esmaterial",
+      "texture": "assets/models/rock-b_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 238,
+   "name": "AnchorageStack2",
+   "parent": 207,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 212,
+       "y": 27.72,
+       "z": -262
+      },
+      "rotation": {
+       "x": 0.07328010706154175,
+       "y": -0.7645413089012142,
+       "z": 0.16936347603325608,
+       "w": 0.6175942242918079
+      },
+      "scale": {
+       "x": 24.8,
+       "y": 25.919999999999998,
+       "z": 24.8
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/rock-c.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/rock-c.esmaterial",
+      "texture": "assets/models/rock-c_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 239,
+   "name": "AnchorageStack3",
+   "parent": 207,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 268,
+       "y": 11.55,
+       "z": -300
+      },
+      "rotation": {
+       "x": -0.26314515008401634,
+       "y": -0.6064477776889349,
+       "z": 0.12401635945230635,
+       "w": -0.7399970712858323
+      },
+      "scale": {
+       "x": 12.4,
+       "y": 10.799999999999999,
+       "z": 12.4
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/rock-a.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/rock-a.esmaterial",
+      "texture": "assets/models/rock-a_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 240,
+   "name": "AnchorageStack4",
+   "parent": 207,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": -80,
+       "y": 18.48,
+       "z": -372
+      },
+      "rotation": {
+       "x": -0.32497027404651435,
+       "y": -0.8854608658335369,
+       "z": 0.04781225727746776,
+       "w": 0.32873600976694006
+      },
+      "scale": {
+       "x": 16.12,
+       "y": 17.28,
+       "z": 16.12
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/rock-b.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/rock-b.esmaterial",
+      "texture": "assets/models/rock-b_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 241,
+   "name": "AnchorageStack5",
+   "parent": 207,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 318,
+       "y": 10.01,
+       "z": 96
+      },
+      "rotation": {
+       "x": -0.1838779889998286,
+       "y": -0.888386515640704,
+       "z": 0.33472070837760515,
+       "w": -0.2547946847411505
+      },
+      "scale": {
+       "x": 11.16,
+       "y": 9.36,
+       "z": 11.16
+      }
+     }
+    },
+    {
+     "type": "MeshRenderer",
+     "data": {
+      "mesh": "assets/models/rock-c.esmesh",
+      "color": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "enabled": true,
+      "lit": true,
+      "opaque": true,
+      "cullBackfaces": true,
+      "castShadows": true,
+      "material": "assets/models/rock-c.esmaterial",
+      "texture": "assets/models/rock-c_color.png"
+     }
+    }
+   ]
+  },
+  {
+   "id": 242,
    "name": "GateFlash",
    "parent": null,
    "children": [],
@@ -11220,7 +12768,7 @@
    ]
   },
   {
-   "id": 205,
+   "id": 243,
    "name": "SpeedDust",
    "parent": null,
    "children": [],
@@ -11338,7 +12886,7 @@
    ]
   },
   {
-   "id": 206,
+   "id": 244,
    "name": "Rock0",
    "parent": null,
    "children": [],
@@ -11387,7 +12935,7 @@
    ]
   },
   {
-   "id": 207,
+   "id": 245,
    "name": "Rock1",
    "parent": null,
    "children": [],
@@ -11436,7 +12984,7 @@
    ]
   },
   {
-   "id": 208,
+   "id": 246,
    "name": "Rock2",
    "parent": null,
    "children": [],
@@ -11485,7 +13033,7 @@
    ]
   },
   {
-   "id": 209,
+   "id": 247,
    "name": "Rock3",
    "parent": null,
    "children": [],
@@ -11534,7 +13082,7 @@
    ]
   },
   {
-   "id": 210,
+   "id": 248,
    "name": "Rock4",
    "parent": null,
    "children": [],
@@ -11583,7 +13131,7 @@
    ]
   },
   {
-   "id": 211,
+   "id": 249,
    "name": "Rock5",
    "parent": null,
    "children": [],
@@ -11632,7 +13180,7 @@
    ]
   },
   {
-   "id": 212,
+   "id": 250,
    "name": "Rock6",
    "parent": null,
    "children": [],
@@ -11681,7 +13229,7 @@
    ]
   },
   {
-   "id": 213,
+   "id": 251,
    "name": "Rock7",
    "parent": null,
    "children": [],
@@ -11730,7 +13278,7 @@
    ]
   },
   {
-   "id": 214,
+   "id": 252,
    "name": "Rock8",
    "parent": null,
    "children": [],
@@ -11779,7 +13327,7 @@
    ]
   },
   {
-   "id": 215,
+   "id": 253,
    "name": "Rock9",
    "parent": null,
    "children": [],
@@ -11828,7 +13376,7 @@
    ]
   },
   {
-   "id": 216,
+   "id": 254,
    "name": "Rock10",
    "parent": null,
    "children": [],
@@ -11877,7 +13425,7 @@
    ]
   },
   {
-   "id": 217,
+   "id": 255,
    "name": "Rock11",
    "parent": null,
    "children": [],
@@ -11926,7 +13474,7 @@
    ]
   },
   {
-   "id": 218,
+   "id": 256,
    "name": "Rock12",
    "parent": null,
    "children": [],
@@ -11975,7 +13523,7 @@
    ]
   },
   {
-   "id": 219,
+   "id": 257,
    "name": "Rock13",
    "parent": null,
    "children": [],
@@ -12024,7 +13572,7 @@
    ]
   },
   {
-   "id": 220,
+   "id": 258,
    "name": "Rock14",
    "parent": null,
    "children": [],
@@ -12073,7 +13621,7 @@
    ]
   },
   {
-   "id": 221,
+   "id": 259,
    "name": "Rock15",
    "parent": null,
    "children": [],
@@ -12122,7 +13670,7 @@
    ]
   },
   {
-   "id": 222,
+   "id": 260,
    "name": "Rock16",
    "parent": null,
    "children": [],
@@ -12171,7 +13719,7 @@
    ]
   },
   {
-   "id": 223,
+   "id": 261,
    "name": "Rock17",
    "parent": null,
    "children": [],
@@ -12220,7 +13768,7 @@
    ]
   },
   {
-   "id": 224,
+   "id": 262,
    "name": "Rock18",
    "parent": null,
    "children": [],
@@ -12269,7 +13817,7 @@
    ]
   },
   {
-   "id": 225,
+   "id": 263,
    "name": "Rock19",
    "parent": null,
    "children": [],
@@ -12318,7 +13866,7 @@
    ]
   },
   {
-   "id": 226,
+   "id": 264,
    "name": "Rock20",
    "parent": null,
    "children": [],
@@ -12367,7 +13915,7 @@
    ]
   },
   {
-   "id": 227,
+   "id": 265,
    "name": "Rock21",
    "parent": null,
    "children": [],
@@ -12416,7 +13964,7 @@
    ]
   },
   {
-   "id": 228,
+   "id": 266,
    "name": "Rock22",
    "parent": null,
    "children": [],
@@ -12465,7 +14013,7 @@
    ]
   },
   {
-   "id": 229,
+   "id": 267,
    "name": "Rock23",
    "parent": null,
    "children": [],
@@ -12514,7 +14062,7 @@
    ]
   },
   {
-   "id": 230,
+   "id": 268,
    "name": "Rock24",
    "parent": null,
    "children": [],
@@ -12563,7 +14111,7 @@
    ]
   },
   {
-   "id": 231,
+   "id": 269,
    "name": "Rock25",
    "parent": null,
    "children": [],
@@ -12612,7 +14160,7 @@
    ]
   },
   {
-   "id": 232,
+   "id": 270,
    "name": "Rock26",
    "parent": null,
    "children": [],
@@ -12661,7 +14209,7 @@
    ]
   },
   {
-   "id": 233,
+   "id": 271,
    "name": "Rock27",
    "parent": null,
    "children": [],
@@ -12710,7 +14258,7 @@
    ]
   },
   {
-   "id": 234,
+   "id": 272,
    "name": "Rock28",
    "parent": null,
    "children": [],
@@ -12759,7 +14307,7 @@
    ]
   },
   {
-   "id": 235,
+   "id": 273,
    "name": "Rock29",
    "parent": null,
    "children": [],
@@ -12808,7 +14356,7 @@
    ]
   },
   {
-   "id": 236,
+   "id": 274,
    "name": "Rock30",
    "parent": null,
    "children": [],
@@ -12857,7 +14405,7 @@
    ]
   },
   {
-   "id": 237,
+   "id": 275,
    "name": "Rock31",
    "parent": null,
    "children": [],
@@ -12906,7 +14454,7 @@
    ]
   },
   {
-   "id": 238,
+   "id": 276,
    "name": "Rock32",
    "parent": null,
    "children": [],
@@ -12955,7 +14503,7 @@
    ]
   },
   {
-   "id": 239,
+   "id": 277,
    "name": "Rock33",
    "parent": null,
    "children": [],
@@ -13004,7 +14552,7 @@
    ]
   },
   {
-   "id": 240,
+   "id": 278,
    "name": "Rock34",
    "parent": null,
    "children": [],
@@ -13053,7 +14601,7 @@
    ]
   },
   {
-   "id": 241,
+   "id": 279,
    "name": "Rock35",
    "parent": null,
    "children": [],
@@ -13102,7 +14650,7 @@
    ]
   },
   {
-   "id": 242,
+   "id": 280,
    "name": "Rock36",
    "parent": null,
    "children": [],
@@ -13151,7 +14699,7 @@
    ]
   },
   {
-   "id": 243,
+   "id": 281,
    "name": "Rock37",
    "parent": null,
    "children": [],
@@ -13200,7 +14748,7 @@
    ]
   },
   {
-   "id": 244,
+   "id": 282,
    "name": "Rock38",
    "parent": null,
    "children": [],
@@ -13249,7 +14797,7 @@
    ]
   },
   {
-   "id": 245,
+   "id": 283,
    "name": "Rock39",
    "parent": null,
    "children": [],
@@ -13298,7 +14846,7 @@
    ]
   },
   {
-   "id": 246,
+   "id": 284,
    "name": "Rock40",
    "parent": null,
    "children": [],
@@ -13347,7 +14895,7 @@
    ]
   },
   {
-   "id": 247,
+   "id": 285,
    "name": "Rock41",
    "parent": null,
    "children": [],
@@ -13396,7 +14944,7 @@
    ]
   },
   {
-   "id": 248,
+   "id": 286,
    "name": "Rock42",
    "parent": null,
    "children": [],
@@ -13445,7 +14993,7 @@
    ]
   },
   {
-   "id": 249,
+   "id": 287,
    "name": "Rock43",
    "parent": null,
    "children": [],
@@ -13494,7 +15042,7 @@
    ]
   },
   {
-   "id": 250,
+   "id": 288,
    "name": "Rock44",
    "parent": null,
    "children": [],
@@ -13543,7 +15091,7 @@
    ]
   },
   {
-   "id": 251,
+   "id": 289,
    "name": "Rock45",
    "parent": null,
    "children": [],
@@ -13592,18 +15140,18 @@
    ]
   },
   {
-   "id": 252,
+   "id": 290,
    "name": "GateA",
    "parent": null,
    "children": [
-    253,
-    254,
-    255,
-    256,
-    257,
-    258,
-    259,
-    260
+    291,
+    292,
+    293,
+    294,
+    295,
+    296,
+    297,
+    298
    ],
    "visible": true,
    "components": [
@@ -13639,9 +15187,9 @@
    ]
   },
   {
-   "id": 253,
+   "id": 291,
    "name": "GateAStrobe",
-   "parent": 252,
+   "parent": 290,
    "children": [],
    "visible": true,
    "components": [
@@ -13682,9 +15230,9 @@
    ]
   },
   {
-   "id": 254,
+   "id": 292,
    "name": "GateAField",
-   "parent": 252,
+   "parent": 290,
    "children": [],
    "visible": true,
    "components": [
@@ -13725,9 +15273,9 @@
    ]
   },
   {
-   "id": 255,
+   "id": 293,
    "name": "GateAArc0",
-   "parent": 252,
+   "parent": 290,
    "children": [],
    "visible": true,
    "components": [
@@ -13763,9 +15311,9 @@
    ]
   },
   {
-   "id": 256,
+   "id": 294,
    "name": "GateAArc1",
-   "parent": 252,
+   "parent": 290,
    "children": [],
    "visible": true,
    "components": [
@@ -13807,9 +15355,9 @@
    ]
   },
   {
-   "id": 257,
+   "id": 295,
    "name": "GateAArc2",
-   "parent": 252,
+   "parent": 290,
    "children": [],
    "visible": true,
    "components": [
@@ -13851,9 +15399,9 @@
    ]
   },
   {
-   "id": 258,
+   "id": 296,
    "name": "GateAArc3",
-   "parent": 252,
+   "parent": 290,
    "children": [],
    "visible": true,
    "components": [
@@ -13895,9 +15443,9 @@
    ]
   },
   {
-   "id": 259,
+   "id": 297,
    "name": "GateAArc4",
-   "parent": 252,
+   "parent": 290,
    "children": [],
    "visible": true,
    "components": [
@@ -13939,9 +15487,9 @@
    ]
   },
   {
-   "id": 260,
+   "id": 298,
    "name": "GateAArc5",
-   "parent": 252,
+   "parent": 290,
    "children": [],
    "visible": true,
    "components": [
@@ -13983,18 +15531,18 @@
    ]
   },
   {
-   "id": 261,
+   "id": 299,
    "name": "GateB",
    "parent": null,
    "children": [
-    262,
-    263,
-    264,
-    265,
-    266,
-    267,
-    268,
-    269
+    300,
+    301,
+    302,
+    303,
+    304,
+    305,
+    306,
+    307
    ],
    "visible": true,
    "components": [
@@ -14030,9 +15578,9 @@
    ]
   },
   {
-   "id": 262,
+   "id": 300,
    "name": "GateBStrobe",
-   "parent": 261,
+   "parent": 299,
    "children": [],
    "visible": true,
    "components": [
@@ -14073,9 +15621,9 @@
    ]
   },
   {
-   "id": 263,
+   "id": 301,
    "name": "GateBField",
-   "parent": 261,
+   "parent": 299,
    "children": [],
    "visible": true,
    "components": [
@@ -14116,9 +15664,9 @@
    ]
   },
   {
-   "id": 264,
+   "id": 302,
    "name": "GateBArc0",
-   "parent": 261,
+   "parent": 299,
    "children": [],
    "visible": true,
    "components": [
@@ -14154,9 +15702,9 @@
    ]
   },
   {
-   "id": 265,
+   "id": 303,
    "name": "GateBArc1",
-   "parent": 261,
+   "parent": 299,
    "children": [],
    "visible": true,
    "components": [
@@ -14198,9 +15746,9 @@
    ]
   },
   {
-   "id": 266,
+   "id": 304,
    "name": "GateBArc2",
-   "parent": 261,
+   "parent": 299,
    "children": [],
    "visible": true,
    "components": [
@@ -14242,9 +15790,9 @@
    ]
   },
   {
-   "id": 267,
+   "id": 305,
    "name": "GateBArc3",
-   "parent": 261,
+   "parent": 299,
    "children": [],
    "visible": true,
    "components": [
@@ -14286,9 +15834,9 @@
    ]
   },
   {
-   "id": 268,
+   "id": 306,
    "name": "GateBArc4",
-   "parent": 261,
+   "parent": 299,
    "children": [],
    "visible": true,
    "components": [
@@ -14330,9 +15878,9 @@
    ]
   },
   {
-   "id": 269,
+   "id": 307,
    "name": "GateBArc5",
-   "parent": 261,
+   "parent": 299,
    "children": [],
    "visible": true,
    "components": [
@@ -14374,19 +15922,19 @@
    ]
   },
   {
-   "id": 270,
+   "id": 308,
    "name": "Station",
    "parent": null,
    "children": [
-    271,
-    272,
-    273,
-    274,
-    275,
-    276,
-    277,
-    278,
-    279
+    309,
+    310,
+    311,
+    312,
+    313,
+    314,
+    315,
+    316,
+    317
    ],
    "visible": true,
    "components": [
@@ -14403,9 +15951,9 @@
    ]
   },
   {
-   "id": 271,
+   "id": 309,
    "name": "StationCore",
-   "parent": 270,
+   "parent": 308,
    "children": [],
    "visible": true,
    "components": [
@@ -14441,9 +15989,9 @@
    ]
   },
   {
-   "id": 272,
+   "id": 310,
    "name": "StationTower0",
-   "parent": 270,
+   "parent": 308,
    "children": [],
    "visible": true,
    "components": [
@@ -14479,9 +16027,9 @@
    ]
   },
   {
-   "id": 273,
+   "id": 311,
    "name": "StationTower1",
-   "parent": 270,
+   "parent": 308,
    "children": [],
    "visible": true,
    "components": [
@@ -14523,9 +16071,9 @@
    ]
   },
   {
-   "id": 274,
+   "id": 312,
    "name": "StationTower2",
-   "parent": 270,
+   "parent": 308,
    "children": [],
    "visible": true,
    "components": [
@@ -14567,9 +16115,9 @@
    ]
   },
   {
-   "id": 275,
+   "id": 313,
    "name": "StationTower3",
-   "parent": 270,
+   "parent": 308,
    "children": [],
    "visible": true,
    "components": [
@@ -14611,9 +16159,9 @@
    ]
   },
   {
-   "id": 276,
+   "id": 314,
    "name": "StationWing0",
-   "parent": 270,
+   "parent": 308,
    "children": [],
    "visible": true,
    "components": [
@@ -14649,9 +16197,9 @@
    ]
   },
   {
-   "id": 277,
+   "id": 315,
    "name": "StationWing1",
-   "parent": 270,
+   "parent": 308,
    "children": [],
    "visible": true,
    "components": [
@@ -14693,9 +16241,9 @@
    ]
   },
   {
-   "id": 278,
+   "id": 316,
    "name": "StationWing2",
-   "parent": 270,
+   "parent": 308,
    "children": [],
    "visible": true,
    "components": [
@@ -14737,9 +16285,9 @@
    ]
   },
   {
-   "id": 279,
+   "id": 317,
    "name": "StationWing3",
-   "parent": 270,
+   "parent": 308,
    "children": [],
    "visible": true,
    "components": [
@@ -14781,7 +16329,7 @@
    ]
   },
   {
-   "id": 280,
+   "id": 318,
    "name": "Planet",
    "parent": null,
    "children": [],
@@ -14823,7 +16371,7 @@
    ]
   },
   {
-   "id": 281,
+   "id": 319,
    "name": "Atmosphere",
    "parent": null,
    "children": [],
@@ -14865,7 +16413,7 @@
    ]
   },
   {
-   "id": 282,
+   "id": 320,
    "name": "Ring",
    "parent": null,
    "children": [],
@@ -14913,7 +16461,7 @@
    ]
   },
   {
-   "id": 283,
+   "id": 321,
    "name": "Entry",
    "parent": 5,
    "children": [],

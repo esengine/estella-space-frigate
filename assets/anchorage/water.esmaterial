@@ -1,0 +1,35 @@
+{
+  "version": "1.0",
+  "type": "material",
+  "shader": "builtin:water",
+  "blendMode": 0,
+  "depthTest": true,
+  "depthWrite": true,
+  "cull": 0,
+  "properties": {
+    "u_density": 0.35,
+    "u_rippleLength": 5,
+    "u_rippleStrength": 0.22,
+    "u_distortionRange": 6,
+    "u_refractionStrength": 0.6,
+    "u_edgeSoftness": 0.6,
+    "u_foamWidth": 2.4,
+    "u_foamCrest": 0.45,
+    "u_fallbackDepth": 60,
+    "u_causticScale": 7,
+    "u_roughness": 0.05,
+    "u_detailMap": "assets/anchorage/detail.png",
+    "u_detailTile0": 9,
+    "u_detailTile1": 21,
+    "u_detailStrength0": 1.0,
+    "u_detailStrength1": 1.4,
+    "u_detailFlow0": {
+      "x": 0.22,
+      "y": 0.07
+    },
+    "u_detailFlow1": {
+      "x": -0.26,
+      "y": 0.4
+    }
+  }
+}

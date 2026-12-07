@@ -20,7 +20,7 @@ SCENE = ROOT / 'assets/scenes/main.esscene'
 BOOT = ROOT / 'assets/scenes/boot.esscene'
 CLI = REPO / 'pipeline/bin/estella.mjs'
 MAP = int(sys.argv[sys.argv.index('--size') + 1]) if '--size' in sys.argv else 4096
-ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else ['grain', 'fx', 'models', 'materials', 'scene']
+ONLY = sys.argv[sys.argv.index('--only') + 1].split(',') if '--only' in sys.argv else ['grain', 'fx', 'models', 'materials', 'anchorage', 'scene']
 MODELS_ONLY = sys.argv[sys.argv.index('--models') + 1].split(',') if '--models' in sys.argv else None
 HOME = dict(at=(-6000, -5760, -3500), radius=4300, air=1.022,
             sun=(0.62, -0.5, -0.6), sunColor=(1.0, 0.94, 0.86), sunPower=1.5, shineColor=(1.0, 0.72, 0.45), shinePower=0.4,
@@ -1074,9 +1074,128 @@ SMALL = {
               ]}
        for name, seed, squash, tone in [('rock-a', 3, [1.35, 0.85, 1.0], [0.2, 0.185, 0.17]), ('rock-b', 17, [0.9, 1.1, 1.3], [0.17, 0.165, 0.16]), ('rock-c', 29, [1.1, 0.7, 0.8], [0.23, 0.2, 0.17])]},
     **hangar_sources(),
+    'buoy': {'version': 1, 'smoothAngle': 40, 'material': {'roughness': 0.55, 'metallic': 0.1},
+             'steps': [
+                 {'op': 'lathe', 'axis': 'y', 'sides': 20, 'tag': 'float', 'color': [0.62, 0.09, 0.04],
+                  'profile': [[0.0, -1.5], [1.5, -1.2], [1.9, -0.3], [1.9, 0.5], [1.5, 0.9], [0.0, 0.9]]},
+                 {'op': 'lathe', 'axis': 'y', 'sides': 12, 'tag': 'tower', 'color': [0.78, 0.76, 0.7],
+                  'profile': [[0.0, 0.9], [0.75, 0.9], [0.42, 3.9], [0.55, 4.0], [0.55, 4.25], [0.0, 4.25]]},
+                 {'op': 'cylinder', 'radius': 0.34, 'height': 0.5, 'sides': 10, 'at': [0, 4.5, 0], 'tag': 'lamp', 'color': [0.12, 0.12, 0.13]},
+             ]},
     'plume': {'version': 1, 'smoothAngle': 80,
               'steps': [{'op': 'lathe', 'axis': 'z', 'profile': [[0.0, 0.0], [0.62, 0.0], [0.78, -0.6], [0.5, -3.2], [0.16, -7.5], [0.0, -11.0]], 'sides': 32, 'curve': 3, 'tag': 'plume', 'color': [1, 1, 1]}]},
 }
+
+# The sea anchorage (src/showroom.ts), far above the field like the dry dock: a ring of island round a bay, open to the sea on
+# one side, with a frigate lying at anchor in the middle of it. The ground is the engine's flat terrain and the sea its water:
+# one zone baked from that ground, so the swell shoals on the shelf, breaks on the beach and leaves foam round the stacks.
+# In metres. `at` is the sea's own level there.
+ANCHORAGE = dict(at=(0, 30000, 0), size=2560, texels=1025, base=-90, height=330, bay=520, rim=1180, mouth=(0.62, 0.78), ship=(0, 0, 0),
+                 stacks=[(-236, 150, 34, 30, 0), (-296, 96, 22, 19, 1), (212, -262, 40, 36, 2), (268, -300, 20, 15, 0), (-80, -372, 26, 24, 1), (318, 96, 18, 13, 2)],
+                 buoys=[(96, 122), (-104, 96), (132, -84), (-128, -112), (30, 246)])
+
+
+def anchorage_ground():
+    """The ground under the anchorage and how far inland each texel is, over the whole square: heights in metres above the sea."""
+    a = ANCHORAGE
+    n = a['texels']
+    axis = (np.arange(n) / (n - 1) - 0.5) * a['size']
+    x, z = np.meshgrid(axis, axis)
+    p = np.stack([x, z, np.zeros_like(x)], -1).astype(np.float64)
+    wob = (fbm(p / 420 + 5.3, 71, 4) - 0.5) * 2
+    r = np.hypot(x, z) * (1 + 0.16 * wob)
+    # The way out to sea: toward `mouth`, a gap in the ring a little over a quarter of the way round.
+    way = np.arctan2(z, x) - math.atan2(a['mouth'][1], a['mouth'][0])
+    way = np.abs((way + np.pi) % (2 * np.pi) - np.pi)
+    gap = 1 - sm(0.42, 0.95, way)
+    inner = r - a['bay'] - gap * 900
+    outer = (a['rim'] - r) * 0.8
+    inland = np.minimum(inner, outer)
+    # Under the water a shelf that falls away slowly from the beach, then the bay's floor; above it a beach, then hills.
+    # No edge where the shelf meets the floor: seen through clear water a crease in the bed is a line drawn across the bay.
+    shelf = -64 * np.tanh(np.maximum(-inland, 0) * 0.16 / 64)
+    hills = 50 + 170 * fbm(p / 520 + 1.7, 83, 5, ridged=True) ** 1.6
+    rough = (fbm(p / 60 + 9.1, 97, 4) - 0.5) * 9
+    land = 0.07 * np.minimum(np.maximum(inland, 0), 90) + sm(40, 420, inland) * hills + sm(30, 120, inland) * rough
+    h = np.where(inland < 0, shelf, land)
+    # The stacks: stumps of rock standing out of the bay, which the rocks themselves are set on.
+    for sx, sz, radius, top, _ in a['stacks']:
+        d = np.hypot(x - sx, z - sz) / radius
+        # A stump that spreads as it goes down, its foot lost in the bed.
+        stump = top * 0.55 * (1 - sm(0.25, 1.4, d)) + shelf * sm(0.5, 4.5, d)
+        h = np.where(d < 4.5, np.maximum(h, stump), h)
+    return x, z, h.astype(np.float64), inland
+
+
+def make_anchorage():
+    a = ANCHORAGE
+    out = ROOT / 'assets/anchorage'
+    out.mkdir(parents=True, exist_ok=True)
+    x, z, h, inland = anchorage_ground()
+    n = a['texels']
+    # Height in sixteen bits, the high eight in red and the low in green (Terrain heightmapFormat 1).
+    q = np.clip(np.round((h - a['base']) / a['height'] * 65535), 0, 65535).astype(np.uint32)
+    image = np.zeros((n, n, 4), np.uint8)
+    image[..., 0] = q >> 8
+    image[..., 1] = q & 255
+    image[..., 3] = 255
+    Image.fromarray(image, 'RGBA').save(out / 'height.png', optimize=True)
+    stamp(out / 'height.png', 'texture', {'use': 'data'})
+    # The paint, a weight to each layer in the order the Terrain names them: grass, sand, scrub, rock.
+    cell = a['size'] / (n - 1)
+    gz, gx = np.gradient(h, cell)
+    slope = np.hypot(gx, gz)
+    p = np.stack([x, z, np.zeros_like(x)], -1)
+    patch = fbm(p / 90 + 2.2, 113, 4)
+    rock = sm(0.62, 1.05, slope + (patch - 0.5) * 0.35)
+    sand = (1 - sm(3.5, 9, h + (patch - 0.5) * 5)) * (1 - rock * sm(-2, 3, h))
+    scrub = sm(60, 150, h + (patch - 0.5) * 90) * (1 - rock) * (1 - sand)
+    grass = np.clip(1 - rock - sand - scrub, 0, 1)
+    w = np.stack([grass, sand, scrub, rock * (1 - sand)], -1)
+    w = w / np.maximum(w.sum(-1, keepdims=True), 1e-6)
+    Image.fromarray(np.round(w * 255).astype(np.uint8), 'RGBA').save(out / 'splat.png', optimize=True)
+    stamp(out / 'splat.png', 'texture', {'use': 'data'})
+    # The ground's grain is the planets' own four grey pictures, tinted here.
+    for name, picture, tile, tint, rough in [('grass', 'grass', 26, [0.4, 0.52, 0.22], 0.95), ('sand', 'soil', 18, [0.95, 0.85, 0.63], 0.88),
+                                             ('scrub', 'grass', 40, [0.22, 0.33, 0.15], 0.95), ('rock', 'rock', 30, [0.5, 0.46, 0.41], 0.82)]:
+        path = out / f'{name}.esterrainlayer'
+        path.write_text(json.dumps({'albedo': f'assets/ground/{picture}.png', 'tile': tile, 'tint': tint, 'roughness': rough, 'normalStrength': 1, 'heightBlend': 0.2}, indent=2) + '\n')
+        stamp(path, 'terrain-layer')
+    ground = {'version': '1.0', 'type': 'material', 'shader': 'builtin:terrain-layers', 'blendMode': 0, 'depthTest': True, 'depthWrite': True, 'cull': 0,
+              'properties': {'u_macroVariation': 0.45, 'u_sharpness': 1.4, 'u_blendNoise': 0.6, 'u_heightBlend': 0.8, 'u_antiTile': 0.7, 'u_wetLevel': a['at'][1], 'u_wetBand': 1.6}}
+    (out / 'ground.esmaterial').write_text(json.dumps(ground, indent=2) + '\n')
+    stamp(out / 'ground.esmaterial', 'material')
+    # The sea's look, in metres: the fine ripples that carry the sun's glitter, the foam's width, and how soon the bottom is lost.
+    # A little clearer than the engine's coastal water (0.6 a metre): the bed shows through the shallows, the bay is deep blue,
+    # and under the surface there is light enough to see her keel by. Much clearer and the whole bed of the bay shows from above.
+    water = {'version': '1.0', 'type': 'material', 'shader': 'builtin:water', 'blendMode': 0, 'depthTest': True, 'depthWrite': True, 'cull': 0,
+             'properties': {'u_density': 0.35, 'u_rippleLength': 5, 'u_rippleStrength': 0.22, 'u_distortionRange': 6, 'u_refractionStrength': 0.6, 'u_edgeSoftness': 0.6,
+                            'u_foamWidth': 2.4, 'u_foamCrest': 0.45, 'u_fallbackDepth': 60, 'u_causticScale': 7, 'u_roughness': 0.05,
+                            'u_detailMap': 'assets/anchorage/detail.png', 'u_detailTile0': 9, 'u_detailTile1': 21, 'u_detailStrength0': 1.0, 'u_detailStrength1': 1.4,
+                            'u_detailFlow0': {'x': 0.22, 'y': 0.07}, 'u_detailFlow1': {'x': -0.26, 'y': 0.4}}}
+    (out / 'water.esmaterial').write_text(json.dumps(water, indent=2) + '\n')
+    stamp(out / 'water.esmaterial', 'material')
+    # The two tiled ripple normals the water's glitter is made of: the engine's own picture, from its terrain and water example.
+    detail = REPO / 'examples/terrain-water/assets/water/detail.png'
+    if detail.exists():
+        (out / 'detail.png').write_bytes(detail.read_bytes())
+    stamp(out / 'detail.png', 'texture', {'maxSize': 1024, 'compress': 'none', 'mipmaps': True, 'filterMode': 'linear', 'wrapMode': 'repeat', 'sRGB': False})
+    # What the script needs to know of the place (src/anchorageShape.ts): where it is, and the ground under each thing that stands in it.
+    at = lambda px, pz: float(h[int(round((pz / a['size'] + 0.5) * (n - 1))), int(round((px / a['size'] + 0.5) * (n - 1)))])
+    # Where the beach is, on the side the swell runs up: out from the middle of the bay to where the ground comes out of the sea.
+    way = (-0.86, -0.5)
+    reach = next(r for r in range(200, 1200, 2) if at(way[0] * r, way[1] * r) > 0)
+    beach = [round(way[0] * reach, 1), round(way[1] * reach, 1)]
+    lines = ['// Written by tools/generate.py (ANCHORAGE): the sea anchorage as the scene has it.',
+             'export const ANCHORAGE_SHAPE = {',
+             '    at: [%s, %s, %s],' % a['at'],
+             '    size: %s,' % a['size'],
+             '    buoys: %s,' % json.dumps([[bx, bz] for bx, bz in a['buoys']]),
+             '    beach: %s,' % json.dumps(beach),
+             '    stacks: %s,' % json.dumps([[sx, round(at(sx, sz), 2), sz, top] for sx, sz, _, top, _ in a['stacks']]),
+             '} as const;', '']
+    (ROOT / 'src/anchorageShape.ts').write_text('\n'.join(lines))
+
 
 # The models that are one length of a larger one, built by its steps with what they lack left out.
 PARTS = ('frigate', 'frigate-aft')
@@ -1387,6 +1506,42 @@ def make_scene():
             {'type': 'ssgi', 'enabled': True, 'uniforms': {'u_intensity': 1.6, 'u_radius': 90, 'u_thickness': 8, 'u_maxBounce': 4}},
             {'type': 'localExposure', 'enabled': True, 'uniforms': {'u_highlightContrast': 0.55, 'u_shadowContrast': 0.6, 'u_detail': 1.0}},
         ]}}], dock)
+    # The sea anchorage (src/showroom.ts): the ground, the sea over it, a frigate at anchor, buoys and the rocks on their stumps.
+    # Each is switched off until she is shown there; the ground and the water stand in the scene by themselves, where the
+    # engine looks for them.
+    a = ANCHORAGE
+    sea = a['at']
+    _, _, ground, _ = anchorage_ground()
+    under = lambda px, pz: float(ground[int(round((pz / a['size'] + 0.5) * (a['texels'] - 1))), int(round((px / a['size'] + 0.5) * (a['texels'] - 1)))])
+    add('AnchorageGround', [transform((sea[0], sea[1] + a['base'], sea[2])), {'type': 'Terrain', 'data': {
+        'sizeX': a['size'], 'sizeZ': a['size'], 'height': a['height'], 'cellSize': 4, 'detail': 1,
+        'heightmap': 'assets/anchorage/height.png', 'heightmapFormat': 1, 'splatmap': 'assets/anchorage/splat.png', 'material': 'assets/anchorage/ground.esmaterial',
+        'layers': [f'assets/anchorage/{name}.esterrainlayer' for name in ('grass', 'sand', 'scrub', 'rock')]}}])
+    add('AnchorageWater', [transform((sea[0], 0, sea[2])), {'type': 'WaterZone', 'data': {
+        'sizeX': a['size'], 'sizeZ': a['size'], 'resolution': 1024, 'material': 'assets/anchorage/water.esmaterial',
+        'waveLength': 120, 'waveSpeed': 1, 'waveDirection': 232, 'surf': 0.8, 'surfLength': 16, 'cellSize': 2, 'cells': 64, 'rings': 7,
+        'ripples': 128, 'rippleSize': 180, 'rippleSpeed': 7, 'rippleDamping': 0.8, 'foamFade': 0.4}}])
+    add('AnchorageSea', [transform(sea), {'type': 'WaterBody', 'data': {'form': 0, 'waveHeight': 1.5, 'shoreWidth': 26}}])
+    place = add('Anchorage', [transform(sea)])
+    moored = add('AnchorageShip', [transform(a['ship'])], place)
+    afloat = add('AnchorageHull', [transform(), mesh('frigate', 'assets/models/frigate.esmaterial', 'assets/models/frigate_color.png')], moored)
+    add('AnchorageHullAft', [transform(), mesh('frigate-aft', 'assets/models/frigate-aft.esmaterial', 'assets/models/frigate-aft_color.png')], afloat)
+    for key, x, z, side in TURRETS:
+        seat = (x, mount_height(x, z, side) + TURRET_SEAT * side, z)
+        seated = add(f'AnchorageTurret{key}', [transform(seat, {'x': 0, 'y': 0, 'z': 1, 'w': 0} if side < 0 else None, (TURRET_SCALE,) * 3), mesh('turret', 'assets/models/turret.esmaterial', 'assets/models/turret_color.png')], moored)
+        add(f'AnchorageGuns{key}', [transform(TRUNNION), mesh('guns', 'assets/models/guns.esmaterial', 'assets/models/guns_color.png')], seated)
+    for i, (bx, bz) in enumerate(a['buoys']):
+        buoy = add(f'AnchorageBuoy{i}', [transform((bx, 0, bz)), mesh('buoy', 'assets/models/buoy.esmaterial')], place)
+        add(f'AnchorageBuoyGlass{i}', [transform((0, 4.9, 0), None, (0.32,) * 3), mesh('flare', 'assets/materials/flare-bolt.esmaterial', None, False, False, True, False)], buoy)
+        add(f'AnchorageBuoyLamp{i}', [transform((0, 5.0, 0)), {'type': 'Light', 'data': {'type': 0, 'color': {'r': 1.0, 'g': 0.42, 'b': 0.06, 'a': 1}, 'intensity': 0, 'radius': 40, 'enabled': True, 'meshShadows': False}}], buoy)
+    stones = random.Random(211)
+    for i, (sx, sz, radius, top, kind) in enumerate(a['stacks']):
+        # Turned mostly about the upright, so a rock stands as tall as it was made.
+        spin = [stones.gauss(0, 0.3), stones.gauss(0, 1), stones.gauss(0, 0.3), stones.gauss(0, 1)]
+        norm = math.sqrt(sum(q * q for q in spin))
+        rock = 'rock-' + 'abc'[kind]
+        add(f'AnchorageStack{i}', [transform((sx, under(sx, sz) + top * 0.22, sz), {'x': spin[0] / norm, 'y': spin[1] / norm, 'z': spin[2] / norm, 'w': spin[3] / norm}, (radius * 0.62, top * 0.72, radius * 0.62)),
+                                   mesh(rock, f'assets/models/{rock}.esmaterial', f'assets/models/{rock}_color.png')], place)
     add('GateFlash', [transform(), {'type': 'Light', 'data': {'type': 0, 'color': {'r': 0.55, 'g': 0.78, 'b': 1.0, 'a': 1}, 'intensity': 0, 'radius': 320, 'enabled': True, 'meshShadows': False}}])
     add('SpeedDust', [transform(), emitter(**SPEED_DUST)])
     rocks = random.Random(47)
@@ -1442,7 +1597,7 @@ def make_scene():
     (ROOT / 'src/shieldShape.ts').write_text('export const SHIELD = {\n    at: %s,\n    scale: %s,\n    profile: %s,\n} as const;\n' % (vec(SHIELD['at']), vec(SHIELD['scale']), json.dumps(SHIELD['profile'])))
 
 
-for part, make in (('grain', make_grain), ('fx', make_fx), ('models', make_models), ('materials', make_materials), ('scene', make_scene)):
+for part, make in (('grain', make_grain), ('fx', make_fx), ('models', make_models), ('materials', make_materials), ('anchorage', make_anchorage), ('scene', make_scene)):
     if part in ONLY:
         make()
         print(part, 'done')
