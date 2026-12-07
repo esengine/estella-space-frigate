@@ -13,7 +13,7 @@ const STAGED_SHARE = 0.96;
 export const loading = { share: 0, done: false, cover: false, error: '' };
 
 /** When each part of loading began and ended, in milliseconds from the first frame of the loading screen: for anyone asking what the wait is spent on. */
-export const loadLog = { began: 0, subjects: [] as { label: string; at: number }[], bakedAt: 0, stagedAt: 0, settledAt: 0 };
+export const loadLog = { began: 0, subjects: [] as { label: string; at: number }[], bakedAt: 0, preparedAt: 0, stagedAt: 0, switchedAt: 0, settledAt: 0, frames: 0 };
 (globalThis as { __spaceLoad?: typeof loadLog }).__spaceLoad = loadLog;
 const since = (): number => Math.round(performance.now() - loadLog.began);
 
@@ -42,7 +42,7 @@ export function installLoading(app: App, beforePrograms: () => Promise<void>): v
                 if (progress.label !== subject) loadLog.subjects.push({ label: progress.label, at: since() });
                 subject = progress.label;
             }).then(() => { baked = true; loadLog.bakedAt = since(); }, (error: unknown) => { loading.error = error instanceof Error ? error.message : String(error); });
-            void scenes.prepare('main').then(beforePrograms).then(() => scenes.readyRenderPrograms('main')).then(() => { staged = true; loadLog.stagedAt = since(); }, () => { staged = true; loadLog.stagedAt = since(); });
+            void scenes.prepare('main').then(() => { loadLog.preparedAt = since(); }).then(beforePrograms).then(() => scenes.readyRenderPrograms('main')).then(() => { staged = true; loadLog.stagedAt = since(); }, () => { staged = true; loadLog.stagedAt = since(); });
         }
         if (fonts && !screen) {
             const kit = createKit(world, {} as Textures, fonts);
@@ -77,12 +77,13 @@ export function installLoading(app: App, beforePrograms: () => Promise<void>): v
         }
         if (!screen) return;
         clock += dt;
+        if (!loadLog.settledAt) loadLog.frames++;
         if (phase === 'working' && baked && staged) { phase = 'shading'; clock = 0; subject = 'stage'; }
         if (phase === 'shading') {
             screen.shade(clock / SHADE_SECONDS);
             if (clock >= SHADE_SECONDS) {
                 phase = 'switching';
-                void scenes.switchTo('main').then(() => { phase = 'settling'; quiet = 0; }, (error: unknown) => { loading.error = error instanceof Error ? error.message : String(error); });
+                void scenes.switchTo('main').then(() => { phase = 'settling'; quiet = 0; loadLog.switchedAt = since(); }, (error: unknown) => { loading.error = error instanceof Error ? error.message : String(error); });
             }
         }
         if (phase === 'settling') {

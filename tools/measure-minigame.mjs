@@ -13,7 +13,8 @@ import { mimeOf, serveDir } from '../../../tools/lib/staticServer.mjs';
 // MINIGAME_DIR is the export; MINIGAME_SCREENS a list of WxH@ratio; MINIGAME_LEVEL low | medium | high | auto.
 const dir = path.resolve(process.env.MINIGAME_DIR ?? 'output/space-frigate/wechat');
 const out = path.resolve('output/space-frigate/frames');
-const angle = process.platform === 'win32' ? 'd3d11' : process.platform === 'darwin' ? 'metal' : 'swiftshader';
+// MINIGAME_ANGLE picks the browser's graphics backend: `swiftshader` draws on the CPU and takes ASTC, the format a phone is given.
+const angle = process.env.MINIGAME_ANGLE ?? (process.platform === 'win32' ? 'd3d11' : process.platform === 'darwin' ? 'metal' : 'swiftshader');
 const rate = cpuSlowdown();
 const level = process.env.MINIGAME_LEVEL ?? 'low';
 const SCREENS = (process.env.MINIGAME_SCREENS ?? '800x360@2,844x390@3').split(',').map((s) => { const [wh, r] = s.split('@'); const [w, h] = wh.split('x').map(Number); return { w, h, ratio: Number(r ?? 1) }; });
@@ -116,7 +117,8 @@ for (const screen of SCREENS) {
         }
         await page.mouse.up();
     };
-    console.log(JSON.stringify({ screen: tag, loadedToHelmMs: loadedMs, makingAfterHelmMs: Math.max(0, madeMs), load: await page.evaluate(() => globalThis.__spaceLoad ?? null) }));
+    const formats = await page.evaluate(() => { const gl = document.createElement('canvas').getContext('webgl2'); return (gl?.getSupportedExtensions() ?? []).filter((e) => /compressed_texture/.test(e)).map((e) => e.replace(/^.*compressed_texture_/, '')); });
+    console.log(JSON.stringify({ screen: tag, loadedToHelmMs: loadedMs, takes: formats, makingAfterHelmMs: Math.max(0, madeMs), load: await page.evaluate(() => globalThis.__spaceLoad ?? null) }));
     const still = await take('lying still', 8);
     await take('camera dragged', 8, drag);
     await page.keyboard.press('KeyW'); await page.keyboard.press('KeyW'); await page.keyboard.press('KeyW'); await page.keyboard.press('KeyW');
