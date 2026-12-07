@@ -3,8 +3,7 @@
  "smoothAngle": 80,
  "material": {
   "roughness": 0.92,
-  "metallic": 0,
-  "texture": "assets/textures/giant.png"
+  "metallic": 0
  },
  "steps": [
   {

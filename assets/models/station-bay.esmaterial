@@ -15,9 +15,10 @@
       "b": 14,
       "a": 1
     },
-    "u_emissiveMap": "station-bay_emissive.png",
+    "u_emissiveMap": "station-bay_color.png",
+    "u_emissiveMask": 1,
     "u_normalMap": "station-bay_normal.png",
-    "u_occlusionMap": "station-bay_occlusion.png",
+    "u_occlusionMap": "station-bay_surface.png",
     "u_occlusionStrength": 1,
     "u_metallicRoughnessMap": "station-bay_surface.png",
     "u_roughness": 1,

@@ -10,7 +10,7 @@
     "u_clearcoat": 0.22,
     "u_clearcoatRoughness": 0.24,
     "u_normalMap": "guns_normal.png",
-    "u_occlusionMap": "guns_occlusion.png",
+    "u_occlusionMap": "guns_surface.png",
     "u_occlusionStrength": 1,
     "u_metallicRoughnessMap": "guns_surface.png",
     "u_roughness": 1,

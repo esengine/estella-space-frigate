@@ -15,9 +15,10 @@
       "b": 16,
       "a": 1
     },
-    "u_emissiveMap": "turret_emissive.png",
+    "u_emissiveMap": "turret_color.png",
+    "u_emissiveMask": 1,
     "u_normalMap": "turret_normal.png",
-    "u_occlusionMap": "turret_occlusion.png",
+    "u_occlusionMap": "turret_surface.png",
     "u_occlusionStrength": 1,
     "u_metallicRoughnessMap": "turret_surface.png",
     "u_roughness": 1,

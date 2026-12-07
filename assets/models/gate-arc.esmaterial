@@ -15,9 +15,10 @@
       "b": 14,
       "a": 1
     },
-    "u_emissiveMap": "gate-arc_emissive.png",
+    "u_emissiveMap": "gate-arc_color.png",
+    "u_emissiveMask": 1,
     "u_normalMap": "gate-arc_normal.png",
-    "u_occlusionMap": "gate-arc_occlusion.png",
+    "u_occlusionMap": "gate-arc_surface.png",
     "u_occlusionStrength": 1,
     "u_metallicRoughnessMap": "gate-arc_surface.png",
     "u_roughness": 1,

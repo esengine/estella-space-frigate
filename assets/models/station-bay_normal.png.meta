@@ -24,6 +24,24 @@
       "cellHeight": 0,
       "margin": 0,
       "spacing": 0
+    },
+    "overrides": {
+      "wechat": {
+        "enabled": true,
+        "maxSize": 1024
+      },
+      "douyin": {
+        "enabled": true,
+        "maxSize": 1024
+      },
+      "kuaishou": {
+        "enabled": true,
+        "maxSize": 1024
+      },
+      "bilibili": {
+        "enabled": true,
+        "maxSize": 1024
+      }
     }
   }
 }

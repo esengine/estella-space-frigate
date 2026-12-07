@@ -1,0 +1,25 @@
+{
+  "version": "1.0",
+  "groups": {
+    "models": {
+      "folder": "assets/models",
+      "mode": "remote"
+    },
+    "flora": {
+      "folder": "assets/flora",
+      "mode": "remote"
+    },
+    "ground": {
+      "folder": "assets/ground",
+      "mode": "remote"
+    },
+    "audio": {
+      "folder": "assets/audio",
+      "mode": "remote"
+    },
+    "textures": {
+      "folder": "assets/textures",
+      "mode": "remote"
+    }
+  }
+}

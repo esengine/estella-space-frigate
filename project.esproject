@@ -50,6 +50,16 @@
           "wss:"
         ]
       }
+    },
+    "profiles": {
+      "wechat": {
+        "platform": "wechat",
+        "config": "shipping",
+        "compressTextures": true,
+        "compressAudio": true,
+        "compressWasm": true,
+        "engineSubpackage": true
+      }
     }
   },
   "features": {

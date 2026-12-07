@@ -8,7 +8,7 @@
   "cull": 1,
   "properties": {
     "u_normalMap": "rock-b_normal.png",
-    "u_occlusionMap": "rock-b_occlusion.png",
+    "u_occlusionMap": "rock-b_surface.png",
     "u_occlusionStrength": 1,
     "u_metallicRoughnessMap": "rock-b_surface.png",
     "u_roughness": 1,

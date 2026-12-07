@@ -15,9 +15,10 @@
       "b": 14,
       "a": 1
     },
-    "u_emissiveMap": "station_emissive.png",
+    "u_emissiveMap": "station_color.png",
+    "u_emissiveMask": 1,
     "u_normalMap": "station_normal.png",
-    "u_occlusionMap": "station_occlusion.png",
+    "u_occlusionMap": "station_surface.png",
     "u_occlusionStrength": 1,
     "u_metallicRoughnessMap": "station_surface.png",
     "u_roughness": 1,

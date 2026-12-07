@@ -888,6 +888,23 @@ SMALL = {
 PARTS = ('frigate', 'frigate-aft')
 
 
+# A mini-game is a phone: its package and its video memory are small. The frigate fills the picture and keeps her maps as
+# they are made (at half the size her plating goes soft on a phone's own screen); the station is come up to when she docks;
+# the rest is seen from far off.
+PHONES = ('wechat', 'douyin', 'kuaishou', 'bilibili')
+PHONE_MAP = {'station': 1024}
+PHONE_MAP_ELSE = 512
+OWN_SIZE = ('frigate', 'turret', 'guns')
+
+
+def phone_maps(path):
+    model = re.sub(r'_(normal|color|surface|emissive|occlusion)$', '', path.stem)
+    if model.startswith(OWN_SIZE):
+        return {'overrides': {}}
+    size = next((edge for name, edge in PHONE_MAP.items() if model.startswith(name)), PHONE_MAP_ELSE)
+    return {'overrides': {platform: {'enabled': True, 'maxSize': size} for platform in PHONES}}
+
+
 def make_models():
     sources = {'frigate': ship_source('fore'), 'frigate-aft': ship_source('aft'), 'turret': turret_source(), 'guns': guns_source(), 'raider': raider_source(), 'gate': gate_source(), 'gate-arc': gate_arc_source(),
                'station': station_source(), 'station-tower': station_tower_source(), 'station-wing': station_wing_source(False), 'station-bay': station_wing_source(True), **SMALL}
@@ -923,7 +940,7 @@ def make_models():
             raise SystemExit(f'{name}: still steps with nothing to work on after 400 tries')
     for path in sorted(MODELS.iterdir()):
         if path.suffix != '.meta':
-            stamp(path, None, {'compress': 'off'} if path.name.endswith('_emissive.png') else {'bake': 'load'} if path.suffix == '.esmodel' else None)
+            stamp(path, None, {'bake': 'load'} if path.suffix == '.esmodel' else phone_maps(path) if path.suffix == '.png' else None)
 
 
 def make_materials():
