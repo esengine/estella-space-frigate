@@ -1,4 +1,4 @@
-import { Light, Name, PostProcessVolume, Transform } from 'esengine';
+import { Light, Name, PostProcessVolume, Transform, Weather } from 'esengine';
 import type { Color, Entity, PostProcessVolumeData, World } from 'esengine';
 
 type PostProcessEffectData = PostProcessVolumeData['effects'][number];
@@ -14,6 +14,17 @@ import { ship } from './shipState';
 import { systemAt } from './worlds';
 
 const rgb = (r: number, g: number, b: number): Color => ({ r, g, b, a: 1 });
+/**
+ * The weather of a world she is down on, by the kind of world: what its sky goes through, by the engine's own presets, each
+ * held for `hold` seconds and turned to the next over `turn`. `force` holds one of them (by name) for a check to look at.
+ */
+export const PLANET_WEATHER = { hold: 45, turn: 12, force: '' };
+const SKIES: Record<string, string> = {
+    ocean: 'clear,overcast,rain,storm,rain,overcast', terran: 'clear,overcast,rain,overcast', frozen: 'clear,overcast,snow,overcast',
+    desert: 'clear,mist', lava: 'overcast,mist',
+};
+const PRESETS = ['clear', 'mist', 'overcast', 'rain', 'storm', 'snow'];
+
 const GROUND_LAYERS = ['grass', 'soil', 'snow', 'rock'].map((name) => `assets/ground/${name}.esterrainlayer`);
 
 export const PLANETFALL = {
@@ -200,6 +211,7 @@ export function createPlanetfall(hooks: PlanetfallHooks): (world: World, dt: num
         world.insert(camera, PostProcessVolume, { ...volume, effects: volume.effects.map((e) => (e.type === 'colorGrade' ? { ...e, uniforms: { ...e.uniforms, ...flare() } } : e)) });
     };
 
+    let weather: Entity | null = null, forced = '';
     const ensureSurface = (world: World, ground: Ground, spec: PlanetSpec | null, name: string): Entity => {
         if (surface !== null && world.valid(surface)) return surface;
         const e = world.spawn('PlanetSurface');
@@ -222,6 +234,13 @@ export function createPlanetfall(hooks: PlanetfallHooks): (world: World, dt: num
             registerWorldRules(floraRules(flora, spec));
             world.insert(e, WorldGen, { rules: flora, version: 1, world: `${ground.world}:${ground.seed}`, seed: ground.seed, paintGround: false, surface: WorldSurface.Planet, seaLevel: 0, groundStep: 6 });
         }
+        // Its weather: the engine's, which turns the sun, the sky, the fog, the rain or snow and the wet of the ground together.
+        const sky = SKIES[ground.world.split('@')[0]!] ?? '';
+        if (sky) {
+            weather = world.spawn('PlanetWeather');
+            world.insert(weather, Weather, { preset: PRESETS.indexOf(sky.split(',')[0]!), sequence: sky, hold: PLANET_WEATHER.hold, duration: PLANET_WEATHER.turn, drive: 255 });
+            forced = '';
+        }
         surface = e;
         return e;
     };
@@ -229,6 +248,8 @@ export function createPlanetfall(hooks: PlanetfallHooks): (world: World, dt: num
     const dropSurface = (world: World): void => {
         if (surface !== null && world.valid(surface)) world.despawn(surface);
         surface = null;
+        if (weather !== null && world.valid(weather)) world.despawn(weather);
+        weather = null;
     };
 
     let counted = 0;
@@ -240,6 +261,11 @@ export function createPlanetfall(hooks: PlanetfallHooks): (world: World, dt: num
             let pieces = 0;
             if (surface !== null) for (const e of world.getEntitiesWithComponents([Name])) { const name = world.get(e, Name).value; if (name === 'WorldGenDecor' || name === 'WorldGenPlants') pieces++; }
             fall.flora = pieces;
+        }
+        if (weather !== null && PLANET_WEATHER.force !== forced && world.valid(weather)) {
+            forced = PLANET_WEATHER.force;
+            const held = PRESETS.indexOf(forced);
+            if (held >= 0) world.update(weather, Weather, (w) => { w.sequence = ''; w.target = held; w.progress = 0; w.duration = PLANET_WEATHER.turn; });
         }
         const here = systemAt(ship.system);
         const base = groundFor(here);
