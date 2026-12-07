@@ -42,6 +42,14 @@ for (const screen of SCREENS) {
     const ready = await page.waitForFunction(() => globalThis.__spaceHud?.ready === true, null, { timeout: 600000, polling: 500 }).then(() => true, () => false);
     const loadedMs = Date.now() - began;
     if (!ready) { console.log(JSON.stringify({ screen: tag, ready, errors: errors.slice(0, 6) })); await page.close(); continue; }
+    // What is made after the helm is up (sounds and music from their recipes) is made on this thread behind the stand-in
+    // host, which has no workers, where WeChat gives it one: the frames are timed once nothing is being made.
+    const makingFrom = Date.now();
+    for (let quiet = 0; quiet < 4 && Date.now() - makingFrom < Number(process.env.MINIGAME_MAKING ?? 300000);) {
+        quiet = (await page.evaluate(() => globalThis.__spaceMeter?.building ?? '')) === '' ? quiet + 1 : 0;
+        await wait(500);
+    }
+    const madeMs = Date.now() - makingFrom - 2000;
     await wait(Number(process.env.MINIGAME_SETTLE ?? 6000));
     await page.evaluate(() => {
         window.__gaps = [];
@@ -100,7 +108,7 @@ for (const screen of SCREENS) {
         }
         await page.mouse.up();
     };
-    console.log(JSON.stringify({ screen: tag, loadedToHelmMs: loadedMs, load: await page.evaluate(() => globalThis.__spaceLoad ?? null) }));
+    console.log(JSON.stringify({ screen: tag, loadedToHelmMs: loadedMs, makingAfterHelmMs: Math.max(0, madeMs), load: await page.evaluate(() => globalThis.__spaceLoad ?? null) }));
     const still = await take('lying still', 8);
     await take('camera dragged', 8, drag);
     await page.keyboard.press('KeyW'); await page.keyboard.press('KeyW'); await page.keyboard.press('KeyW'); await page.keyboard.press('KeyW');
