@@ -1,6 +1,6 @@
 {
   "albedo": "assets/ground/soil.png",
-  "tile": 18,
+  "tile": 5,
   "tint": [
     0.95,
     0.85,

@@ -1098,6 +1098,20 @@ ANCHORAGE = dict(at=(0, 30000, 0), size=2560, texels=1025, base=-90, height=330,
                  buoys=[(96, 122), (-104, 96), (132, -84), (-128, -112), (30, 246)])
 
 
+def worn(h, cell, amount, repose, sea, seed):
+    """h after running water has worked on it (tools/wear-ground.mjs: the engine's land wear), or h itself where node is not to be had."""
+    import subprocess, tempfile
+    with tempfile.TemporaryDirectory() as d:
+        src, dst = Path(d) / 'in.f32', Path(d) / 'out.f32'
+        h.astype(np.float32).tofile(src)
+        done = subprocess.run(['node', str(ROOT / 'tools/wear-ground.mjs'), str(src), str(dst), str(h.shape[0]), repr(cell), repr(amount), repr(repose), repr(sea), repr(seed)],
+                              capture_output=True, text=True)
+        if done.returncode != 0 or not dst.exists():
+            print('wear-ground did not run, the ground is left unworn:', done.stderr.strip()[-400:])
+            return h
+        return np.fromfile(dst, np.float32).reshape(h.shape).astype(np.float64)
+
+
 def anchorage_ground():
     """The ground under the anchorage and how far inland each texel is, over the whole square: heights in metres above the sea."""
     a = ANCHORAGE
@@ -1124,6 +1138,10 @@ def anchorage_ground():
     rough = (fbm(p / 60 + 9.1, 97, 4) - 0.5) * 9
     land = 0.07 * np.minimum(np.maximum(inland, 0), 90) + sm(40, 420, inland) * hills + sm(30, 120, inland) * rough
     h = np.where(inland < 0, shelf, land)
+    # Then the weather has it: the engine's own wear (tools/wear-ground.mjs) sends the island's water down it, which cuts valleys
+    # where it gathers and lays their sides back. Hills made of noise alone are lumps; a hill water has run off has spurs and
+    # gullies, and they all lead down to the shore. What is under the sea is not touched.
+    h = worn(h, a['size'] / (n - 1), amount=0.7, repose=34, sea=0.0, seed=11)
     # The stacks: stumps of rock standing out of the bay, which the rocks themselves are set on.
     for sx, sz, radius, top, _ in a['stacks']:
         d = np.hypot(x - sx, z - sz) / radius
@@ -1153,7 +1171,8 @@ def make_anchorage():
     slope = np.hypot(gx, gz)
     p = np.stack([x, z, np.zeros_like(x)], -1)
     patch = fbm(p / 90 + 2.2, 113, 4)
-    rock = sm(0.62, 1.05, slope + (patch - 0.5) * 0.35)
+    # Water has steepened the hills: what was rock on a slope of noise is turf on a worn one, and rock where it is steeper still.
+    rock = sm(0.78, 1.25, slope + (patch - 0.5) * 0.35)
     sand = (1 - sm(3.5, 9, h + (patch - 0.5) * 5)) * (1 - rock * sm(-2, 3, h))
     scrub = sm(60, 150, h + (patch - 0.5) * 90) * (1 - rock) * (1 - sand)
     grass = np.clip(1 - rock - sand - scrub, 0, 1)
@@ -1162,13 +1181,15 @@ def make_anchorage():
     Image.fromarray(np.round(w * 255).astype(np.uint8), 'RGBA').save(out / 'splat.png', optimize=True)
     stamp(out / 'splat.png', 'texture', {'use': 'data'})
     # The ground's grain is the planets' own four grey pictures, tinted here.
-    for name, picture, tile, tint, rough in [('grass', 'grass', 26, [0.4, 0.52, 0.22], 0.95), ('sand', 'soil', 18, [0.95, 0.85, 0.63], 0.88),
-                                             ('scrub', 'grass', 40, [0.22, 0.33, 0.15], 0.95), ('rock', 'rock', 30, [0.5, 0.46, 0.41], 0.82)]:
+    # Each repeats every few metres: the pictures are 256 across, and over eighteen metres a grain of sand was seven centimetres wide,
+    # a blur underfoot. The material's own breaking of the repeat and its wash of light and dark keep a hillside from showing the tile.
+    for name, picture, tile, tint, rough in [('grass', 'grass', 7, [0.4, 0.52, 0.22], 0.95), ('sand', 'soil', 5, [0.95, 0.85, 0.63], 0.88),
+                                             ('scrub', 'grass', 11, [0.22, 0.33, 0.15], 0.95), ('rock', 'rock', 9, [0.5, 0.46, 0.41], 0.82)]:
         path = out / f'{name}.esterrainlayer'
         path.write_text(json.dumps({'albedo': f'assets/ground/{picture}.png', 'tile': tile, 'tint': tint, 'roughness': rough, 'normalStrength': 1, 'heightBlend': 0.2}, indent=2) + '\n')
         stamp(path, 'terrain-layer')
     ground = {'version': '1.0', 'type': 'material', 'shader': 'builtin:terrain-layers', 'blendMode': 0, 'depthTest': True, 'depthWrite': True, 'cull': 0,
-              'properties': {'u_macroVariation': 0.45, 'u_sharpness': 1.4, 'u_blendNoise': 0.6, 'u_heightBlend': 0.8, 'u_antiTile': 0.7, 'u_wetLevel': a['at'][1], 'u_wetBand': 0.35}}
+              'properties': {'u_macroVariation': 0.6, 'u_sharpness': 1.4, 'u_blendNoise': 0.6, 'u_heightBlend': 0.8, 'u_antiTile': 0.85, 'u_wetLevel': a['at'][1], 'u_wetBand': 0.35}}
     (out / 'ground.esmaterial').write_text(json.dumps(ground, indent=2) + '\n')
     stamp(out / 'ground.esmaterial', 'material')
     # The sea's look, in metres: the fine ripples that carry the sun's glitter, the foam's width, and how soon the bottom is lost.
