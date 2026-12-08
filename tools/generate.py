@@ -1134,6 +1134,9 @@ def anchorage_ground():
     # as deep as it is tall, so a steep beach has room for one breaker and a gentle one for a surf). Then the shelf falls to the bay.
     out = np.maximum(-inland, 0)
     shelf = -(4.2 * (1 - np.exp(-out / 70)) + 60 * np.tanh(np.maximum(out - 150, 0) * 0.16 / 60))
+    # And a bar off the beach, as a beach the surf works on has: a bank of sand a hundred metres out, a metre and a half under the
+    # water, with a trough inside it. The swell breaks on the bar, runs on over the trough as it reforms, and breaks again on the beach.
+    shelf = shelf + 1.7 * np.exp(-((out - 100) / 20) ** 2)
     hills = 50 + 170 * fbm(p / 520 + 1.7, 83, 5, ridged=True) ** 1.6
     rough = (fbm(p / 60 + 9.1, 97, 4) - 0.5) * 9
     land = 0.07 * np.minimum(np.maximum(inland, 0), 90) + sm(40, 420, inland) * hills + sm(30, 120, inland) * rough
@@ -1546,7 +1549,7 @@ def make_scene():
         'layers': [f'assets/anchorage/{name}.esterrainlayer' for name in ('grass', 'sand', 'scrub', 'rock')]}}])
     add('AnchorageWater', [transform((sea[0], 0, sea[2])), {'type': 'WaterZone', 'data': {
         'sizeX': a['size'], 'sizeZ': a['size'], 'resolution': 1024, 'material': 'assets/anchorage/water.esmaterial',
-        'waveLength': 120, 'waveSpeed': 1, 'waveDirection': 232, 'surf': 1.0, 'surfLength': 24, 'cellSize': 0.25, 'cells': 64, 'rings': 10,
+        'waveLength': 120, 'waveSpeed': 1, 'waveDirection': 232, 'surf': 1.3, 'surfLength': 24, 'cellSize': 0.25, 'cells': 64, 'rings': 10,
         'ripples': 128, 'rippleSize': 140, 'rippleSpeed': 7, 'rippleDamping': 0.25, 'foamFade': 0.4, 'spray': 1}}])
     add('AnchorageSea', [transform(sea), {'type': 'WaterBody', 'data': {'form': 0, 'waveHeight': 1.5, 'shoreWidth': 26}}])
     place = add('Anchorage', [transform(sea)])

@@ -63,6 +63,7 @@ export const SEA_SHOTS: readonly Shot[] = [
     { name: 'THE SWELL', look: 'THE WAVES ARE GEOMETRY, AND SHE AND THE BUOYS RIDE THE HEIGHT THE SEA IS DRAWN WITH', from: [156, 5.5, 196], to: [132, 4.2, 158], at: [44, 6, 60], fov: 40, seconds: 9 },
     { name: 'RAIN ON THE WATER', look: 'THE WEATHER TURNS: THE SEA GREYS AND ROUGHENS, AND EVERY DROP LEAVES ITS RING', from: [70, 15, -44], to: [52, 10, -72], at: [8, 0, -28], fov: 40, seconds: 9 },
     { name: 'UNDER THE SURFACE', look: 'THE SAME WATER FROM BELOW: THE SUN IN SHAFTS, THE SURFACE A CEILING, AND THE DEEP GOING DARK UNDER HER', from: [30, 3, 26], to: [22, -4, 12], at: [0, -1, -10], fov: 55, seconds: 9 },
+    { name: 'UNDER THE BREAK', look: 'THE SURF FROM UNDER IT: EACH BREAKER GOES OVER HEAD AS A ROLL OF WHITE WATER, AND THE SUN IT LETS THROUGH PLAYS ON THE SAND', from: [-420, -1.0, -250], to: [-418, -1.0, -243], at: [-412, -0.2, -224], fov: 60, seconds: 9 },
 ];
 
 export type Place = 'dock' | 'anchorage';
