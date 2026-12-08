@@ -47,7 +47,7 @@ try {
     // The sea is made over frames and by workers: stepped until the veil is off, with what was left to make as it went.
     const left = [];
     let waited = 30;
-    for (; Date.now() - began < 150000 && (await seen()).veil > 0; waited += 30) { await step(30); left.push((await seen()).making); await new Promise((r) => setTimeout(r, 50)); }
+    for (; Date.now() - began < 150000 && (await seen()).veil > 0; waited += 30) { await step(30); left.push((await seen()).making); if (process.env.ANCHORAGE_WAIT) console.log('WAIT', ((Date.now() - began) / 1000).toFixed(1), (await seen()).waiting); await new Promise((r) => setTimeout(r, 50)); }
     expect('the sea is made, with nothing left to make, and the veil lifted', (await seen()).veil === 0 && (await seen()).making === 0, { frames: waited, left: left.slice(-8), last: (await seen()).waiting });
     findings.push({ what: 'frames and seconds until the sea was made', ok: true, detail: { frames: waited, seconds: Math.round((Date.now() - began) / 100) / 10, last: (await seen()).waiting } });
     expect('the views start from the first once it is shown', (await seen()).shot === 0, await seen());
@@ -75,6 +75,15 @@ try {
     const back = await seen();
     expect('asked for again she is back at the helm, the anchorage switched off', !back.on && Math.abs(back.eyeY) < 500 && back.draws <= before.draws + 8, { back, before });
     await page.screenshot({ path: path.join(out, `${level}-0-back.png`), timeout: 60000 });
+    if (process.env.ANCHORAGE_AGAIN) {
+        // A second visit, to see what the first one left ready.
+        const again = Date.now();
+        await tap('KeyI');
+        let frames = 0;
+        for (; Date.now() - again < 150000; frames += 30) { await step(30); const now = await seen(); if (now.on && now.veil === 0) break; await new Promise((r) => setTimeout(r, 50)); }
+        findings.push({ what: 'seconds a second visit waited for the sea', ok: true, detail: { seconds: Math.round((Date.now() - again) / 100) / 10, frames } });
+        await page.screenshot({ path: path.join(out, `${level}-again.png`), timeout: 60000 });
+    }
     findings.push({ what: 'seconds the visit took on this machine', ok: true, detail: Math.round((Date.now() - began) / 1000) });
 } catch (err) {
     problems.push(String(err?.stack ?? err));

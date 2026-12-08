@@ -252,7 +252,7 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
         const terrains = app.getResource(TerrainsRes), waters = app.getResource(WatersRes);
         const left = (terrains?.toPrepare ?? 0) + pendingShaders(app) + (waters?.baking ? 1 : 0) + (waters?.heightAt(ANCHORAGE[0], ANCHORAGE[2]) == null ? 1 : 0);
         showroom.making = left;
-        showroom.waiting = `ground ${terrains?.toPrepare ?? 0}  shaders ${pendingShaders(app)}  bake ${waters?.baking ? 1 : 0}`;
+        showroom.waiting = `ground ${terrains?.toPrepare ?? 0}  shaders ${pendingShaders(app)}  bake ${waters?.baking ? 1 : 0}  ${(app.wasmModule as { renderer_getPendingProgramLabels?: () => string } | null)?.renderer_getPendingProgramLabels?.().split(String.fromCharCode(10)).filter(Boolean).map((l) => l.replace(/, defines.*/, '')).join(' | ') ?? ''}`;
         quiet = left === 0 ? quiet + dt : 0;
         // A machine that never says it is done is shown what it has after a while, by the clock on the wall: the program the distant
         // water is drawn with is a long one, and a slow compiler has been seen to take most of a minute over it.
