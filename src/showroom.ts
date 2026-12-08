@@ -1,4 +1,4 @@
-import { Light, Material, MeshRenderer, PostProcessVolume, Transform, Weather, pendingShaders } from 'esengine';
+import { Light, Material, MeshRenderer, Particle, PostProcessVolume, Transform, Weather, pendingShaders } from 'esengine';
 import type { App, Entity, PostProcessVolumeData, World } from 'esengine';
 import { TerrainsRes } from 'esengine/terrain';
 import { WatersRes } from 'esengine/water';
@@ -59,7 +59,7 @@ export const PLACES: Record<Place, { title: string; at: V; shots: readonly Shot[
 };
 
 /** `asked` names a place asked for by a button on the glass, for a hand with no keyboard; the keys are read where the camera is placed. */
-export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place | '', since: 0, shot: 0, shots: SHOTS.length, title: '', name: '', look: '', into: 0, beacon: 0, afloat: 0, heave: 0, veil: 0, making: 0, waiting: '', line: [] as number[][] };
+export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place | '', since: 0, shot: 0, shots: SHOTS.length, title: '', name: '', look: '', into: 0, beacon: 0, afloat: 0, heave: 0, veil: 0, making: 0, waiting: '', line: [] as number[][], spray: 0 };
 
 /**
  * How the anchorage is lit and what its sky does: the sun's way, what the sky gives, how deep her keel lies, and the weather it
@@ -69,7 +69,7 @@ export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place 
  */
 export const SEA_LOOK = {
     sun: [-0.52, -0.5, -0.69] as [number, number, number], sky: 0.5, reflection: 1,
-    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, drive: 255, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
+    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, spray: 1, drive: 255, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
 };
 
 /** How the hall is lit, as shares of what the scene gives its lamps and the way the sun comes in: a check may try others before she is shown. */
@@ -184,6 +184,25 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
         }
     };
     // She and the buoys ride the sea: each is put at the height the water is drawn with there, and leans as it slopes.
+    // Where a breaker's lip is, it throws up spray. A couple of hundred places round the eye are asked each frame whether a crest stands
+    // there now (the engine's breaker at a place: how far through its beat it is, and how high it rises); where one does, within a
+    // twentieth of a beat of its lip and taller than a knee, a little spray is fired from the water there, more for a taller wave.
+    let mist: Entity | null = null;
+    const spray = (dt: number, eye: readonly number[]): void => {
+        const waters = app.getResource(WatersRes), particles = app.getResource(Particle);
+        if (!waters || !particles || mist === null || SEA_LOOK.spray <= 0) return;
+        const asked = Math.min(220, Math.round(10000 * dt * SEA_LOOK.spray));
+        let fired = 0;
+        for (let i = 0; i < asked && fired < 36; i++) {
+            const turn = Math.random() * Math.PI * 2, far = 6 + 90 * Math.sqrt(Math.random());
+            const x = eye[0]! + Math.cos(turn) * far, z = eye[2]! + Math.sin(turn) * far;
+            const breaker = waters.sampleBreaker(x, z);
+            if (!breaker || breaker.rise < 0.45 || (breaker.phase > 0.05 && breaker.phase < 0.96)) continue;
+            particles.emitAt(mist, Math.min(3, 1 + Math.floor(breaker.rise * 1.5)), { x, y: breaker.surface[1] + 0.2, z });
+            fired++;
+        }
+        showroom.spray += fired;
+    };
     const float = (dt: number): void => {
         const waters = app.getResource(WatersRes);
         const level = ANCHORAGE[1], ease = Math.min(1, dt * 2.2);
@@ -294,6 +313,7 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
             sea = SEA.map((name) => world.findEntityByName(name)).filter((e): e is Entity => e !== null);
             for (const e of sea) world.setEntitySelfActive(e, false);
             moored = world.findEntityByName('AnchorageShip');
+            mist = world.findEntityByName('AnchorageSpray');
             buoys = ANCHORAGE_SHAPE.buoys.flatMap(([x, z], i) => {
                 const body = world.findEntityByName(`AnchorageBuoy${i}`);
                 return body === null ? [] : [{ body, lamp: world.findEntityByName(`AnchorageBuoyLamp${i}`), x, z }];
@@ -324,6 +344,7 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
         } else float(dt);
         const k = left / shot.seconds, eased = k * k * (3 - 2 * k);
         const eye = shot.from.map((c, i) => home[i]! + c + (shot.to[i]! - c) * eased) as unknown as [number, number, number];
+        if (showroom.place === 'anchorage' && made) spray(dt, eye);
         return { eye, target: [home[0] + shot.at[0], home[1] + shot.at[1], home[2] + shot.at[2]], fov: shot.fov };
     };
 }

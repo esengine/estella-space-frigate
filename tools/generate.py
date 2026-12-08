@@ -244,6 +244,14 @@ SMOKE = dict(shape=4, shapeRadius=0.5, speedMin=2, speedMax=11, damping=1.8, lif
              colorGradient={'stops': [{'t': 0, 'color': {'r': 1, 'g': 0.8, 'b': 0.5, 'a': 0.8}}, {'t': 0.2, 'color': {'r': 0.7, 'g': 0.62, 'b': 0.58, 'a': 0.4}},
                                       {'t': 1, 'color': {'r': 0.4, 'g': 0.42, 'b': 0.48, 'a': 0}}]})
 
+# What a breaker throws up as it breaks (src/showroom.ts): fine water flung up and shoreward off the lip, slowed by the air and
+# brought down again, opening into a haze as it goes. Fired a few at a time wherever the sea says a crest is breaking.
+SPRAY = dict(material='assets/materials/particle-smoke.esmaterial', blendMode=0, shape=3, shapeAngle=38, shapeRadius=0.6, speedMin=2.5, speedMax=7.5,
+             gravity={'x': 0, 'y': -7.5, 'z': 0}, damping=1.1, lifetimeMin=0.8, lifetimeMax=1.8, maxParticles=4000,
+             startSizeMin=0.7, startSizeMax=1.5, endSizeMin=2.8, endSizeMax=5.0, intensity=1, noiseStrength=1.5, noiseFrequency=0.4, noiseScrollSpeed=0.6,
+             colorGradient={'stops': [{'t': 0, 'color': {'r': 1, 'g': 1, 'b': 1, 'a': 0}}, {'t': 0.12, 'color': {'r': 1, 'g': 1, 'b': 1, 'a': 0.34}},
+                                      {'t': 0.5, 'color': {'r': 0.96, 'g': 0.98, 'b': 1, 'a': 0.18}}, {'t': 1, 'color': {'r': 0.92, 'g': 0.96, 'b': 1, 'a': 0}}]})
+
 
 def worn(step, plates, metal, seed):
     T = dict(op='stain', texel=True)
@@ -1537,6 +1545,8 @@ def make_scene():
         buoy = add(f'AnchorageBuoy{i}', [transform((bx, 0, bz)), mesh('buoy', 'assets/models/buoy.esmaterial')], place)
         add(f'AnchorageBuoyGlass{i}', [transform((0, 4.9, 0), None, (0.32,) * 3), mesh('flare', 'assets/materials/flare-bolt.esmaterial', None, False, False, True, False)], buoy)
         add(f'AnchorageBuoyLamp{i}', [transform((0, 5.0, 0)), {'type': 'Light', 'data': {'type': 0, 'color': {'r': 1.0, 'g': 0.42, 'b': 0.06, 'a': 1}, 'intensity': 0, 'radius': 40, 'enabled': True, 'meshShadows': False}}], buoy)
+    # The spray's emitter, its cone turned to point up: it is fired where the breakers are, not from where it stands.
+    add('AnchorageSpray', [transform((0, 0, 0), {'x': -0.7071068, 'y': 0, 'z': 0, 'w': 0.7071068}), emitter(**SPRAY)], place)
     stones = random.Random(211)
     for i, (sx, sz, radius, top, kind) in enumerate(a['stacks']):
         # Turned mostly about the upright, so a rock stands as tall as it was made.

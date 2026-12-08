@@ -342,7 +342,7 @@
     163,
     165,
     167,
-    321
+    322
    ],
    "visible": true,
    "components": [
@@ -11307,7 +11307,8 @@
     238,
     239,
     240,
-    241
+    241,
+    242
    ],
    "visible": true,
    "components": [
@@ -12440,6 +12441,127 @@
   },
   {
    "id": 236,
+   "name": "AnchorageSpray",
+   "parent": 207,
+   "children": [],
+   "visible": true,
+   "components": [
+    {
+     "type": "Transform",
+     "data": {
+      "position": {
+       "x": 0,
+       "y": 0,
+       "z": 0
+      },
+      "rotation": {
+       "x": -0.7071068,
+       "y": 0,
+       "z": 0,
+       "w": 0.7071068
+      }
+     }
+    },
+    {
+     "type": "ParticleEmitter",
+     "data": {
+      "enabled": true,
+      "looping": true,
+      "playOnStart": true,
+      "simulationSpace": 0,
+      "rate": 0,
+      "burstCount": 0,
+      "duration": 1000,
+      "shape": 3,
+      "shapeRadius": 0.6,
+      "speedMin": 2.5,
+      "speedMax": 7.5,
+      "gravity": {
+       "x": 0,
+       "y": -7.5,
+       "z": 0
+      },
+      "damping": 1.1,
+      "rotationMin": 0,
+      "rotationMax": 360,
+      "angularVelocityMin": -40,
+      "angularVelocityMax": 40,
+      "startColor": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 1
+      },
+      "endColor": {
+       "r": 1,
+       "g": 1,
+       "b": 1,
+       "a": 0
+      },
+      "blendMode": 0,
+      "texture": "assets/fx/cloud.png",
+      "lifetimeMin": 0.8,
+      "lifetimeMax": 1.8,
+      "maxParticles": 4000,
+      "startSizeMin": 0.7,
+      "startSizeMax": 1.5,
+      "endSizeMin": 2.8,
+      "endSizeMax": 5.0,
+      "renderMode": 0,
+      "intensity": 1,
+      "collisionEnabled": false,
+      "material": "assets/materials/particle-smoke.esmaterial",
+      "layer": 2,
+      "shapeAngle": 38,
+      "noiseStrength": 1.5,
+      "noiseFrequency": 0.4,
+      "noiseScrollSpeed": 0.6,
+      "colorGradient": {
+       "stops": [
+        {
+         "t": 0,
+         "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0
+         }
+        },
+        {
+         "t": 0.12,
+         "color": {
+          "r": 1,
+          "g": 1,
+          "b": 1,
+          "a": 0.34
+         }
+        },
+        {
+         "t": 0.5,
+         "color": {
+          "r": 0.96,
+          "g": 0.98,
+          "b": 1,
+          "a": 0.18
+         }
+        },
+        {
+         "t": 1,
+         "color": {
+          "r": 0.92,
+          "g": 0.96,
+          "b": 1,
+          "a": 0
+         }
+        }
+       ]
+      }
+     }
+    }
+   ]
+  },
+  {
+   "id": 237,
    "name": "AnchorageStack0",
    "parent": 207,
    "children": [],
@@ -12488,7 +12610,7 @@
    ]
   },
   {
-   "id": 237,
+   "id": 238,
    "name": "AnchorageStack1",
    "parent": 207,
    "children": [],
@@ -12537,7 +12659,7 @@
    ]
   },
   {
-   "id": 238,
+   "id": 239,
    "name": "AnchorageStack2",
    "parent": 207,
    "children": [],
@@ -12586,7 +12708,7 @@
    ]
   },
   {
-   "id": 239,
+   "id": 240,
    "name": "AnchorageStack3",
    "parent": 207,
    "children": [],
@@ -12635,7 +12757,7 @@
    ]
   },
   {
-   "id": 240,
+   "id": 241,
    "name": "AnchorageStack4",
    "parent": 207,
    "children": [],
@@ -12684,7 +12806,7 @@
    ]
   },
   {
-   "id": 241,
+   "id": 242,
    "name": "AnchorageStack5",
    "parent": 207,
    "children": [],
@@ -12733,7 +12855,7 @@
    ]
   },
   {
-   "id": 242,
+   "id": 243,
    "name": "GateFlash",
    "parent": null,
    "children": [],
@@ -12768,7 +12890,7 @@
    ]
   },
   {
-   "id": 243,
+   "id": 244,
    "name": "SpeedDust",
    "parent": null,
    "children": [],
@@ -12886,7 +13008,7 @@
    ]
   },
   {
-   "id": 244,
+   "id": 245,
    "name": "Rock0",
    "parent": null,
    "children": [],
@@ -12935,7 +13057,7 @@
    ]
   },
   {
-   "id": 245,
+   "id": 246,
    "name": "Rock1",
    "parent": null,
    "children": [],
@@ -12984,7 +13106,7 @@
    ]
   },
   {
-   "id": 246,
+   "id": 247,
    "name": "Rock2",
    "parent": null,
    "children": [],
@@ -13033,7 +13155,7 @@
    ]
   },
   {
-   "id": 247,
+   "id": 248,
    "name": "Rock3",
    "parent": null,
    "children": [],
@@ -13082,7 +13204,7 @@
    ]
   },
   {
-   "id": 248,
+   "id": 249,
    "name": "Rock4",
    "parent": null,
    "children": [],
@@ -13131,7 +13253,7 @@
    ]
   },
   {
-   "id": 249,
+   "id": 250,
    "name": "Rock5",
    "parent": null,
    "children": [],
@@ -13180,7 +13302,7 @@
    ]
   },
   {
-   "id": 250,
+   "id": 251,
    "name": "Rock6",
    "parent": null,
    "children": [],
@@ -13229,7 +13351,7 @@
    ]
   },
   {
-   "id": 251,
+   "id": 252,
    "name": "Rock7",
    "parent": null,
    "children": [],
@@ -13278,7 +13400,7 @@
    ]
   },
   {
-   "id": 252,
+   "id": 253,
    "name": "Rock8",
    "parent": null,
    "children": [],
@@ -13327,7 +13449,7 @@
    ]
   },
   {
-   "id": 253,
+   "id": 254,
    "name": "Rock9",
    "parent": null,
    "children": [],
@@ -13376,7 +13498,7 @@
    ]
   },
   {
-   "id": 254,
+   "id": 255,
    "name": "Rock10",
    "parent": null,
    "children": [],
@@ -13425,7 +13547,7 @@
    ]
   },
   {
-   "id": 255,
+   "id": 256,
    "name": "Rock11",
    "parent": null,
    "children": [],
@@ -13474,7 +13596,7 @@
    ]
   },
   {
-   "id": 256,
+   "id": 257,
    "name": "Rock12",
    "parent": null,
    "children": [],
@@ -13523,7 +13645,7 @@
    ]
   },
   {
-   "id": 257,
+   "id": 258,
    "name": "Rock13",
    "parent": null,
    "children": [],
@@ -13572,7 +13694,7 @@
    ]
   },
   {
-   "id": 258,
+   "id": 259,
    "name": "Rock14",
    "parent": null,
    "children": [],
@@ -13621,7 +13743,7 @@
    ]
   },
   {
-   "id": 259,
+   "id": 260,
    "name": "Rock15",
    "parent": null,
    "children": [],
@@ -13670,7 +13792,7 @@
    ]
   },
   {
-   "id": 260,
+   "id": 261,
    "name": "Rock16",
    "parent": null,
    "children": [],
@@ -13719,7 +13841,7 @@
    ]
   },
   {
-   "id": 261,
+   "id": 262,
    "name": "Rock17",
    "parent": null,
    "children": [],
@@ -13768,7 +13890,7 @@
    ]
   },
   {
-   "id": 262,
+   "id": 263,
    "name": "Rock18",
    "parent": null,
    "children": [],
@@ -13817,7 +13939,7 @@
    ]
   },
   {
-   "id": 263,
+   "id": 264,
    "name": "Rock19",
    "parent": null,
    "children": [],
@@ -13866,7 +13988,7 @@
    ]
   },
   {
-   "id": 264,
+   "id": 265,
    "name": "Rock20",
    "parent": null,
    "children": [],
@@ -13915,7 +14037,7 @@
    ]
   },
   {
-   "id": 265,
+   "id": 266,
    "name": "Rock21",
    "parent": null,
    "children": [],
@@ -13964,7 +14086,7 @@
    ]
   },
   {
-   "id": 266,
+   "id": 267,
    "name": "Rock22",
    "parent": null,
    "children": [],
@@ -14013,7 +14135,7 @@
    ]
   },
   {
-   "id": 267,
+   "id": 268,
    "name": "Rock23",
    "parent": null,
    "children": [],
@@ -14062,7 +14184,7 @@
    ]
   },
   {
-   "id": 268,
+   "id": 269,
    "name": "Rock24",
    "parent": null,
    "children": [],
@@ -14111,7 +14233,7 @@
    ]
   },
   {
-   "id": 269,
+   "id": 270,
    "name": "Rock25",
    "parent": null,
    "children": [],
@@ -14160,7 +14282,7 @@
    ]
   },
   {
-   "id": 270,
+   "id": 271,
    "name": "Rock26",
    "parent": null,
    "children": [],
@@ -14209,7 +14331,7 @@
    ]
   },
   {
-   "id": 271,
+   "id": 272,
    "name": "Rock27",
    "parent": null,
    "children": [],
@@ -14258,7 +14380,7 @@
    ]
   },
   {
-   "id": 272,
+   "id": 273,
    "name": "Rock28",
    "parent": null,
    "children": [],
@@ -14307,7 +14429,7 @@
    ]
   },
   {
-   "id": 273,
+   "id": 274,
    "name": "Rock29",
    "parent": null,
    "children": [],
@@ -14356,7 +14478,7 @@
    ]
   },
   {
-   "id": 274,
+   "id": 275,
    "name": "Rock30",
    "parent": null,
    "children": [],
@@ -14405,7 +14527,7 @@
    ]
   },
   {
-   "id": 275,
+   "id": 276,
    "name": "Rock31",
    "parent": null,
    "children": [],
@@ -14454,7 +14576,7 @@
    ]
   },
   {
-   "id": 276,
+   "id": 277,
    "name": "Rock32",
    "parent": null,
    "children": [],
@@ -14503,7 +14625,7 @@
    ]
   },
   {
-   "id": 277,
+   "id": 278,
    "name": "Rock33",
    "parent": null,
    "children": [],
@@ -14552,7 +14674,7 @@
    ]
   },
   {
-   "id": 278,
+   "id": 279,
    "name": "Rock34",
    "parent": null,
    "children": [],
@@ -14601,7 +14723,7 @@
    ]
   },
   {
-   "id": 279,
+   "id": 280,
    "name": "Rock35",
    "parent": null,
    "children": [],
@@ -14650,7 +14772,7 @@
    ]
   },
   {
-   "id": 280,
+   "id": 281,
    "name": "Rock36",
    "parent": null,
    "children": [],
@@ -14699,7 +14821,7 @@
    ]
   },
   {
-   "id": 281,
+   "id": 282,
    "name": "Rock37",
    "parent": null,
    "children": [],
@@ -14748,7 +14870,7 @@
    ]
   },
   {
-   "id": 282,
+   "id": 283,
    "name": "Rock38",
    "parent": null,
    "children": [],
@@ -14797,7 +14919,7 @@
    ]
   },
   {
-   "id": 283,
+   "id": 284,
    "name": "Rock39",
    "parent": null,
    "children": [],
@@ -14846,7 +14968,7 @@
    ]
   },
   {
-   "id": 284,
+   "id": 285,
    "name": "Rock40",
    "parent": null,
    "children": [],
@@ -14895,7 +15017,7 @@
    ]
   },
   {
-   "id": 285,
+   "id": 286,
    "name": "Rock41",
    "parent": null,
    "children": [],
@@ -14944,7 +15066,7 @@
    ]
   },
   {
-   "id": 286,
+   "id": 287,
    "name": "Rock42",
    "parent": null,
    "children": [],
@@ -14993,7 +15115,7 @@
    ]
   },
   {
-   "id": 287,
+   "id": 288,
    "name": "Rock43",
    "parent": null,
    "children": [],
@@ -15042,7 +15164,7 @@
    ]
   },
   {
-   "id": 288,
+   "id": 289,
    "name": "Rock44",
    "parent": null,
    "children": [],
@@ -15091,7 +15213,7 @@
    ]
   },
   {
-   "id": 289,
+   "id": 290,
    "name": "Rock45",
    "parent": null,
    "children": [],
@@ -15140,18 +15262,18 @@
    ]
   },
   {
-   "id": 290,
+   "id": 291,
    "name": "GateA",
    "parent": null,
    "children": [
-    291,
     292,
     293,
     294,
     295,
     296,
     297,
-    298
+    298,
+    299
    ],
    "visible": true,
    "components": [
@@ -15187,9 +15309,9 @@
    ]
   },
   {
-   "id": 291,
+   "id": 292,
    "name": "GateAStrobe",
-   "parent": 290,
+   "parent": 291,
    "children": [],
    "visible": true,
    "components": [
@@ -15230,9 +15352,9 @@
    ]
   },
   {
-   "id": 292,
+   "id": 293,
    "name": "GateAField",
-   "parent": 290,
+   "parent": 291,
    "children": [],
    "visible": true,
    "components": [
@@ -15273,9 +15395,9 @@
    ]
   },
   {
-   "id": 293,
+   "id": 294,
    "name": "GateAArc0",
-   "parent": 290,
+   "parent": 291,
    "children": [],
    "visible": true,
    "components": [
@@ -15311,9 +15433,9 @@
    ]
   },
   {
-   "id": 294,
+   "id": 295,
    "name": "GateAArc1",
-   "parent": 290,
+   "parent": 291,
    "children": [],
    "visible": true,
    "components": [
@@ -15355,9 +15477,9 @@
    ]
   },
   {
-   "id": 295,
+   "id": 296,
    "name": "GateAArc2",
-   "parent": 290,
+   "parent": 291,
    "children": [],
    "visible": true,
    "components": [
@@ -15399,9 +15521,9 @@
    ]
   },
   {
-   "id": 296,
+   "id": 297,
    "name": "GateAArc3",
-   "parent": 290,
+   "parent": 291,
    "children": [],
    "visible": true,
    "components": [
@@ -15443,9 +15565,9 @@
    ]
   },
   {
-   "id": 297,
+   "id": 298,
    "name": "GateAArc4",
-   "parent": 290,
+   "parent": 291,
    "children": [],
    "visible": true,
    "components": [
@@ -15487,9 +15609,9 @@
    ]
   },
   {
-   "id": 298,
+   "id": 299,
    "name": "GateAArc5",
-   "parent": 290,
+   "parent": 291,
    "children": [],
    "visible": true,
    "components": [
@@ -15531,18 +15653,18 @@
    ]
   },
   {
-   "id": 299,
+   "id": 300,
    "name": "GateB",
    "parent": null,
    "children": [
-    300,
     301,
     302,
     303,
     304,
     305,
     306,
-    307
+    307,
+    308
    ],
    "visible": true,
    "components": [
@@ -15578,9 +15700,9 @@
    ]
   },
   {
-   "id": 300,
+   "id": 301,
    "name": "GateBStrobe",
-   "parent": 299,
+   "parent": 300,
    "children": [],
    "visible": true,
    "components": [
@@ -15621,9 +15743,9 @@
    ]
   },
   {
-   "id": 301,
+   "id": 302,
    "name": "GateBField",
-   "parent": 299,
+   "parent": 300,
    "children": [],
    "visible": true,
    "components": [
@@ -15664,9 +15786,9 @@
    ]
   },
   {
-   "id": 302,
+   "id": 303,
    "name": "GateBArc0",
-   "parent": 299,
+   "parent": 300,
    "children": [],
    "visible": true,
    "components": [
@@ -15702,9 +15824,9 @@
    ]
   },
   {
-   "id": 303,
+   "id": 304,
    "name": "GateBArc1",
-   "parent": 299,
+   "parent": 300,
    "children": [],
    "visible": true,
    "components": [
@@ -15746,9 +15868,9 @@
    ]
   },
   {
-   "id": 304,
+   "id": 305,
    "name": "GateBArc2",
-   "parent": 299,
+   "parent": 300,
    "children": [],
    "visible": true,
    "components": [
@@ -15790,9 +15912,9 @@
    ]
   },
   {
-   "id": 305,
+   "id": 306,
    "name": "GateBArc3",
-   "parent": 299,
+   "parent": 300,
    "children": [],
    "visible": true,
    "components": [
@@ -15834,9 +15956,9 @@
    ]
   },
   {
-   "id": 306,
+   "id": 307,
    "name": "GateBArc4",
-   "parent": 299,
+   "parent": 300,
    "children": [],
    "visible": true,
    "components": [
@@ -15878,9 +16000,9 @@
    ]
   },
   {
-   "id": 307,
+   "id": 308,
    "name": "GateBArc5",
-   "parent": 299,
+   "parent": 300,
    "children": [],
    "visible": true,
    "components": [
@@ -15922,11 +16044,10 @@
    ]
   },
   {
-   "id": 308,
+   "id": 309,
    "name": "Station",
    "parent": null,
    "children": [
-    309,
     310,
     311,
     312,
@@ -15934,7 +16055,8 @@
     314,
     315,
     316,
-    317
+    317,
+    318
    ],
    "visible": true,
    "components": [
@@ -15951,9 +16073,9 @@
    ]
   },
   {
-   "id": 309,
+   "id": 310,
    "name": "StationCore",
-   "parent": 308,
+   "parent": 309,
    "children": [],
    "visible": true,
    "components": [
@@ -15989,9 +16111,9 @@
    ]
   },
   {
-   "id": 310,
+   "id": 311,
    "name": "StationTower0",
-   "parent": 308,
+   "parent": 309,
    "children": [],
    "visible": true,
    "components": [
@@ -16027,9 +16149,9 @@
    ]
   },
   {
-   "id": 311,
+   "id": 312,
    "name": "StationTower1",
-   "parent": 308,
+   "parent": 309,
    "children": [],
    "visible": true,
    "components": [
@@ -16071,9 +16193,9 @@
    ]
   },
   {
-   "id": 312,
+   "id": 313,
    "name": "StationTower2",
-   "parent": 308,
+   "parent": 309,
    "children": [],
    "visible": true,
    "components": [
@@ -16115,9 +16237,9 @@
    ]
   },
   {
-   "id": 313,
+   "id": 314,
    "name": "StationTower3",
-   "parent": 308,
+   "parent": 309,
    "children": [],
    "visible": true,
    "components": [
@@ -16159,9 +16281,9 @@
    ]
   },
   {
-   "id": 314,
+   "id": 315,
    "name": "StationWing0",
-   "parent": 308,
+   "parent": 309,
    "children": [],
    "visible": true,
    "components": [
@@ -16197,9 +16319,9 @@
    ]
   },
   {
-   "id": 315,
+   "id": 316,
    "name": "StationWing1",
-   "parent": 308,
+   "parent": 309,
    "children": [],
    "visible": true,
    "components": [
@@ -16241,9 +16363,9 @@
    ]
   },
   {
-   "id": 316,
+   "id": 317,
    "name": "StationWing2",
-   "parent": 308,
+   "parent": 309,
    "children": [],
    "visible": true,
    "components": [
@@ -16285,9 +16407,9 @@
    ]
   },
   {
-   "id": 317,
+   "id": 318,
    "name": "StationWing3",
-   "parent": 308,
+   "parent": 309,
    "children": [],
    "visible": true,
    "components": [
@@ -16329,7 +16451,7 @@
    ]
   },
   {
-   "id": 318,
+   "id": 319,
    "name": "Planet",
    "parent": null,
    "children": [],
@@ -16371,7 +16493,7 @@
    ]
   },
   {
-   "id": 319,
+   "id": 320,
    "name": "Atmosphere",
    "parent": null,
    "children": [],
@@ -16413,7 +16535,7 @@
    ]
   },
   {
-   "id": 320,
+   "id": 321,
    "name": "Ring",
    "parent": null,
    "children": [],
@@ -16461,7 +16583,7 @@
    ]
   },
   {
-   "id": 321,
+   "id": 322,
    "name": "Entry",
    "parent": 5,
    "children": [],
