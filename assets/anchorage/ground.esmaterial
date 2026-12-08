@@ -13,6 +13,6 @@
     "u_heightBlend": 0.8,
     "u_antiTile": 0.7,
     "u_wetLevel": 30000,
-    "u_wetBand": 1.6
+    "u_wetBand": 0.35
   }
 }

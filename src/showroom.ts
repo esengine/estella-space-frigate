@@ -69,7 +69,7 @@ export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place 
  */
 export const SEA_LOOK = {
     sun: [-0.52, -0.5, -0.69] as [number, number, number], sky: 0.5, reflection: 1,
-    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
+    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, drive: 255, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
 };
 
 /** How the hall is lit, as shares of what the scene gives its lamps and the way the sun comes in: a check may try others before she is shown. */
@@ -260,7 +260,7 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
             made = true;
             // Its weather starts with the views, so each view has the sky it was made for.
             weather = world.spawn('AnchorageWeather');
-            world.insert(weather, Weather, { preset: PRESETS.indexOf(SEA_LOOK.weather.split(',')[0]!), sequence: SEA_LOOK.weather, hold: SEA_LOOK.hold, duration: SEA_LOOK.turn, drive: 255 });
+            world.insert(weather, Weather, { preset: PRESETS.indexOf(SEA_LOOK.weather.split(',')[0]!), sequence: SEA_LOOK.weather, hold: SEA_LOOK.hold, duration: SEA_LOOK.turn, drive: SEA_LOOK.drive });
             forced = '';
         } else showroom.since = ship.time;
     };

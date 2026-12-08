@@ -1165,7 +1165,7 @@ def make_anchorage():
         path.write_text(json.dumps({'albedo': f'assets/ground/{picture}.png', 'tile': tile, 'tint': tint, 'roughness': rough, 'normalStrength': 1, 'heightBlend': 0.2}, indent=2) + '\n')
         stamp(path, 'terrain-layer')
     ground = {'version': '1.0', 'type': 'material', 'shader': 'builtin:terrain-layers', 'blendMode': 0, 'depthTest': True, 'depthWrite': True, 'cull': 0,
-              'properties': {'u_macroVariation': 0.45, 'u_sharpness': 1.4, 'u_blendNoise': 0.6, 'u_heightBlend': 0.8, 'u_antiTile': 0.7, 'u_wetLevel': a['at'][1], 'u_wetBand': 1.6}}
+              'properties': {'u_macroVariation': 0.45, 'u_sharpness': 1.4, 'u_blendNoise': 0.6, 'u_heightBlend': 0.8, 'u_antiTile': 0.7, 'u_wetLevel': a['at'][1], 'u_wetBand': 0.35}}
     (out / 'ground.esmaterial').write_text(json.dumps(ground, indent=2) + '\n')
     stamp(out / 'ground.esmaterial', 'material')
     # The sea's look, in metres: the fine ripples that carry the sun's glitter, the foam's width, and how soon the bottom is lost.
