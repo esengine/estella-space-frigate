@@ -130,6 +130,7 @@ let welcomed = 0;
         // What grows is drawn by a few materials every world shares; a world puts them in its own colours as she comes down on it.
         // They are loaded once and kept: the engine's own use of them is by the same handles.
         let flora: Promise<{ leaves: number[]; stone: number; sward: number; meadow: number }> | null = null;
+        let worldTint: PlanetSpec | null = null;
         const tintFlora = (spec: PlanetSpec): void => {
             const assets = app.getResource(Assets);
             flora ??= Promise.all([...FLORA_MATERIALS, STONE_MATERIAL, SWARD_MATERIAL, MEADOW_MATERIAL].map((path) => assets.loadMaterial(path).then((m) => m.handle)))
@@ -168,9 +169,9 @@ let welcomed = 0;
             if (!hidden) parked.clear();
             for (const name of GATES) world.update(get(world, name), Transform, (t) => { const size = hidden ? 0.0001 : 1; t.scale = { x: size, y: size, z: size }; });
         };
-        const dock = createShowroom(app, (hidden) => hideSpace(app.world, hidden));
+        const dock = createShowroom(app, (hidden) => hideSpace(app.world, hidden), (spec) => { const to = spec ?? worldTint; if (to) tintFlora(to); });
         const planetfall = createPlanetfall({
-            tintFlora,
+            tintFlora: (spec) => { worldTint = spec; tintFlora(spec); },
             parts: (world) => BODY.map((name) => get(world, name)),
             hideSpace,
         });

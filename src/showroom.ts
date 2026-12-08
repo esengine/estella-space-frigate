@@ -2,8 +2,11 @@ import { Light, Material, MeshRenderer, Particle, PostProcessVolume, Transform, 
 import type { App, Entity, PostProcessVolumeData, World } from 'esengine';
 import { TerrainsRes } from 'esengine/terrain';
 import { WatersRes } from 'esengine/water';
+import { WorldGen, WorldSurface, registerWorldRules } from 'esengine/worldgen';
 import { ANCHORAGE_SHAPE } from './anchorageShape';
 import type { Rig } from './director';
+import { floraRules } from './flora';
+import type { PlanetSpec } from './planetSpec';
 import { lookRotation } from './flight';
 import { foes } from './raiders';
 import { ship } from './shipState';
@@ -12,6 +15,16 @@ type V = readonly [number, number, number];
 
 /** Where the dry dock stands in the scene (tools/generate.py HANGAR): far above the field, where nothing of the voyage goes. */
 export const DOCK: V = [0, 9000, 0];
+
+/**
+ * What the island grows, said the way a planet's growth is (planetSpec.ts): a wet island of oak and birch with pine on its heights,
+ * in the green its turf is painted, at a size that stands right beside a ship a hundred metres long.
+ */
+const ISLAND_GROWTH: PlanetSpec = {
+    sea: true, lush: 0.85, wet: 0.62, size: 1, treeLine: 150, trees: { oak: 1, birch: 0.6, pine: 0.3 }, rocky: 0.25, stone: 1.2,
+    leaf: { r: 1, g: 1, b: 1, a: 1 }, rock: { r: 0.72, g: 0.68, b: 0.62, a: 1 }, grass: { r: 0.24, g: 0.36, b: 0.11, a: 1 },
+    bloom: { r: 1.15, g: 0.9, b: 0.35, a: 1 }, flowers: 0.5,
+};
 
 export interface Shot { name: string; look: string; from: V; to: V; at: V; fov: number; seconds: number }
 
@@ -69,7 +82,7 @@ export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place 
  */
 export const SEA_LOOK = {
     sun: [-0.52, -0.5, -0.69] as [number, number, number], sky: 0.5, reflection: 1,
-    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, spray: 1, drive: 255, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
+    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, spray: 0, drive: 255, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
 };
 
 /** How the hall is lit, as shares of what the scene gives its lamps and the way the sun comes in: a check may try others before she is shown. */
@@ -83,7 +96,7 @@ export const dockOpen = (online: boolean): boolean => !online && !ship.away && s
  * asked for again. What it returns is the camera for this frame, about the ship at the scene's origin like any other, or
  * null while she is at sea.
  */
-export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): (dt: number, asked: Place | '', open: boolean) => Rig | null {
+export function createShowroom(app: App, hideSpace: (hidden: boolean) => void, tint: (spec: PlanetSpec | null) => void): (dt: number, asked: Place | '', open: boolean) => Rig | null {
     const world: World = app.world;
     let hall: Entity | null = null, beacons: Entity[] = [];
     let peace = false, lit = -1;
@@ -122,6 +135,10 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
     };
     // The anchorage: its ground and water stand in the scene by themselves, and are switched on with what lies in the bay.
     const SEA = ['AnchorageGround', 'AnchorageWater', 'AnchorageSea', 'Anchorage'];
+    // What grows on the island: the rules a planet's woods are laid out by (flora.ts), over the island's own ground and above its
+    // own sea, at an island's grain. The engine lays them out while the place is shown and takes them away with it.
+    const ISLAND = 'space-frigate:flora:anchorage';
+    registerWorldRules(floraRules(ISLAND, ISLAND_GROWTH, { level: ANCHORAGE[1], grain: 0.14 }));
     let sea: Entity[] = [], moored: Entity | null = null, buoys: Array<{ body: Entity; lamp: Entity | null; x: number; z: number }> = [];
     let daylight: { volume: PostProcessVolumeData; sun: Record<string, unknown>; sunTurn: { x: number; y: number; z: number; w: number }; lights: Record<string, Record<string, unknown>> } | null = null;
     let weather: Entity | null = null, forced = '', blink = -1;
@@ -184,21 +201,22 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
         }
     };
     // She and the buoys ride the sea: each is put at the height the water is drawn with there, and leans as it slopes.
-    // Where a breaker's lip is, it throws up spray. A couple of hundred places round the eye are asked each frame whether a crest stands
-    // there now (the engine's breaker at a place: how far through its beat it is, and how high it rises); where one does, within a
-    // twentieth of a beat of its lip and taller than a knee, a little spray is fired from the water there, more for a taller wave.
+    // Where a breaker's lip is going over, water is torn off it. Places round the eye are asked each frame whether a crest stands there
+    // now (the engine's breaker at a place: how far through its beat it is, and how high it rises); where one does, taller than a
+    // knee, drops leave the water there with the wave's own speed, fly on ahead of the crest and fall back into it.
     let mist: Entity | null = null;
     const spray = (dt: number, eye: readonly number[]): void => {
         const waters = app.getResource(WatersRes), particles = app.getResource(Particle);
         if (!waters || !particles || mist === null || SEA_LOOK.spray <= 0) return;
-        const asked = Math.min(220, Math.round(10000 * dt * SEA_LOOK.spray));
+        const asked = Math.min(420, Math.round(20000 * dt * SEA_LOOK.spray));
         let fired = 0;
-        for (let i = 0; i < asked && fired < 36; i++) {
+        for (let i = 0; i < asked && fired < 90; i++) {
             const turn = Math.random() * Math.PI * 2, far = 6 + 90 * Math.sqrt(Math.random());
             const x = eye[0]! + Math.cos(turn) * far, z = eye[2]! + Math.sin(turn) * far;
             const breaker = waters.sampleBreaker(x, z);
-            if (!breaker || breaker.rise < 0.45 || (breaker.phase > 0.05 && breaker.phase < 0.96)) continue;
-            particles.emitAt(mist, Math.min(3, 1 + Math.floor(breaker.rise * 1.5)), { x, y: breaker.surface[1] + 0.2, z });
+            if (!breaker || breaker.rise < 0.45 || (breaker.phase > 0.04 && breaker.phase < 0.97)) continue;
+            const run = breaker.celerity * 0.75;
+            particles.emitAt(mist, 5, { x, y: breaker.surface[1] + 0.1, z }, { velocity: { x: breaker.shoreward[0] * run, y: 0, z: breaker.shoreward[1] * run } });
             fired++;
         }
         showroom.spray += fired;
@@ -299,6 +317,12 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void): 
             relight(on);
         } else {
             for (const e of sea) world.setEntitySelfActive(e, on);
+            const ground = world.findEntityByName('AnchorageGround');
+            if (ground !== null) {
+                if (on && !world.has(ground, WorldGen)) world.insert(ground, WorldGen, { rules: ISLAND, version: 1, world: 'anchorage', seed: 7, paintGround: false, surface: WorldSurface.Plane, seaLevel: ANCHORAGE[1], groundStep: 1.5 });
+                else if (!on && world.has(ground, WorldGen)) world.remove(ground, WorldGen);
+            }
+            tint(on ? ISLAND_GROWTH : null);
             hideSpace(on);
             daylit(on);
         }

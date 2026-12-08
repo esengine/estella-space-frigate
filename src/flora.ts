@@ -63,9 +63,12 @@ const sized = (part: Part, k: number, over: Partial<RecipeMember> = {}): Part =>
  * The rules of one world. Its trees are `spec.size` times the size they were grown at (a wood has to read as a wood from a frigate
  * two hundred metres long, and a world is told from another by how large its growth is before anything else), stand as thick
  * as `spec.lush` says, and are of the kinds `spec.trees` weighs; a dry or frozen world keeps its growth to where it is wet or low.
+ *
+ * `on.level` is the height its sea stands at (a planet's is 0, above its radius; an island on a terrain has its own), and `on.grain`
+ * how large its patches of wet and dry are beside a planet's: an island a few kilometres across is one patch at a planet's grain.
  */
-export function floraRules(id: string, spec: PlanetSpec): WorldRules {
-    const k = spec.size, lush = spec.lush;
+export function floraRules(id: string, spec: PlanetSpec, on: { level?: number; grain?: number } = {}): WorldRules {
+    const k = spec.size, lush = spec.lush, level = on.level ?? 0, grain = on.grain ?? 1;
     // The two kinds of tree a world has most of, and how much of the third there is.
     const kinds = ([['oak', OAK], ['birch', BIRCH], ['pine', PINE]] as const).map(([name, part]) => ({ part, weight: spec.trees[name] })).sort((a, b) => b.weight - a.weight);
     const main = kinds[0]!.part, second = kinds[1]!.part, rare = kinds[2]!.part;
@@ -169,13 +172,13 @@ export function floraRules(id: string, spec: PlanetSpec): WorldRules {
     ];
 
     // Where things grow: above the sea, below the tree line, and (a world that is not wet all over) where its moisture says.
-    const dryLand = { field: 'height', min: spec.sea ? 10 : -100000, blend: 8 } as const;
+    const dryLand = { field: 'height', min: spec.sea ? level + 10 : -100000, blend: 8 } as const;
     const wet = spec.wet;
     const biomes: BiomeDef[] = [];
     if (lush > 0.02) {
         biomes.push({
             id: 'woodland', transition: 240,
-            conditions: [dryLand, { field: 'height', max: spec.treeLine, blend: 90 }, { field: 'moisture', min: 1 - wet, blend: 0.07 }, { field: 'up', min: 0.84, blend: 0.05 }],
+            conditions: [dryLand, { field: 'height', max: level + spec.treeLine, blend: 90 * grain }, { field: 'moisture', min: 1 - wet, blend: 0.07 }, { field: 'up', min: 0.84, blend: 0.05 }],
             recipes: [
                 { recipe: 'giant', layer: 'stands', density: 0.05 + 0.07 * lush },
                 { recipe: 'forest', layer: 'forest', density: 0.55 + 0.4 * lush },
@@ -188,7 +191,7 @@ export function floraRules(id: string, spec: PlanetSpec): WorldRules {
         });
         biomes.push({
             id: 'highland', transition: 200,
-            conditions: [{ field: 'height', min: spec.treeLine, max: spec.treeLine + 630, blend: 90 }, { field: 'up', min: 0.76, blend: 0.06 }],
+            conditions: [{ field: 'height', min: level + spec.treeLine, max: level + spec.treeLine + 630, blend: 90 * grain }, { field: 'up', min: 0.76, blend: 0.06 }],
             recipes: [
                 { recipe: 'high forest', layer: 'forest', density: 0.2 + 0.5 * lush },
                 { recipe: 'lone high tree', layer: 'scatter', density: 0.1 * lush },
@@ -202,7 +205,7 @@ export function floraRules(id: string, spec: PlanetSpec): WorldRules {
     }
     biomes.push({
         id: 'open', transition: 240,
-        conditions: [dryLand, { field: 'height', max: spec.treeLine + 40, blend: 90 }, { field: 'moisture', max: 1 - wet, blend: 0.07 }, { field: 'up', min: 0.8, blend: 0.06 }],
+        conditions: [dryLand, { field: 'height', max: level + spec.treeLine + 40, blend: 90 * grain }, { field: 'moisture', max: 1 - wet, blend: 0.07 }, { field: 'up', min: 0.8, blend: 0.06 }],
         recipes: [
             { recipe: 'grove', layer: 'stands', density: 0.22 * lush },
             { recipe: 'copse', layer: 'stands', density: 0.3 * lush },
@@ -225,14 +228,14 @@ export function floraRules(id: string, spec: PlanetSpec): WorldRules {
     if (spec.sea) {
         biomes.push({
             id: 'shore', transition: 60,
-            conditions: [{ field: 'height', min: 1.5, max: 10, blend: 3 }],
+            conditions: [{ field: 'height', min: level + 1.5, max: level + 10, blend: 3 }],
             recipes: [{ recipe: 'stones', layer: 'scatter', density: 0.1 }, { recipe: 'tussock', layer: 'grass', density: 0.22 * lush }],
         });
     }
     return {
         id,
         versions: [1],
-        noise: { moisture: { scale: 3200, octaves: 4 }, temperature: { scale: 9000, octaves: 3 }, rock: { scale: 1100, octaves: 4 } },
+        noise: { moisture: { scale: 3200 * grain, octaves: 4 }, temperature: { scale: 9000 * grain, octaves: 3 }, rock: { scale: 1100 * grain, octaves: 4 } },
         biomes,
         recipes,
         plants: plantsFor(k),
