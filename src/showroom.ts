@@ -1,7 +1,7 @@
 import { Light, Material, MeshRenderer, PostProcessVolume, Transform, Weather, pendingShaders } from 'esengine';
 import type { App, Entity, PostProcessVolumeData, World } from 'esengine';
 import { TerrainsRes } from 'esengine/terrain';
-import { WatersRes } from 'esengine/water';
+import { WaterZone, WatersRes } from 'esengine/water';
 import { WorldGen, WorldSurface, registerWorldRules } from 'esengine/worldgen';
 import { ANCHORAGE_SHAPE } from './anchorageShape';
 import type { Rig } from './director';
@@ -83,7 +83,7 @@ export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place 
  */
 export const SEA_LOOK = {
     sun: [-0.52, -0.5, -0.69] as [number, number, number], sky: 0.5, reflection: 1,
-    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, drive: 255, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
+    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, zone: {} as Record<string, number>, drive: 255, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
 };
 
 /** How the hall is lit, as shares of what the scene gives its lamps and the way the sun comes in: a check may try others before she is shown. */
@@ -298,6 +298,9 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void, t
             relight(on);
         } else {
             for (const e of sea) world.setEntitySelfActive(e, on);
+            // What a measurement asks of the sea's own settings (how fine its mesh, how much spray), laid over the scene's as she arrives.
+            const zone = world.findEntityByName('AnchorageWater');
+            if (on && zone !== null && Object.keys(SEA_LOOK.zone).length) world.insert(zone, WaterZone, { ...world.get(zone, WaterZone), ...SEA_LOOK.zone });
             // Its growth is an entity of its own, made on the way in and unmade on the way out: what a world has laid out goes with its entity.
             if (growth !== null && world.valid(growth)) world.despawn(growth);
             growth = null;
