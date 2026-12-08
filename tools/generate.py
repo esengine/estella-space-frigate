@@ -246,15 +246,6 @@ SMOKE = dict(shape=4, shapeRadius=0.5, speedMin=2, speedMax=11, damping=1.8, lif
 
 # What a breaker throws up as it breaks (src/showroom.ts): fine water flung up and shoreward off the lip, slowed by the air and
 # brought down again, opening into a haze as it goes. Fired a few at a time wherever the sea says a crest is breaking.
-# A breaker's spray: drops thrown off the lip as it goes over. Each is a bead of water a hand across, drawn out along the way it is
-# going, that flies up and on with the wave and falls back into it within a second. Nothing of it hangs or spreads: what hangs and
-# spreads over water reads as smoke.
-SPRAY = dict(material='assets/materials/particle-hard.esmaterial', texture='assets/fx/spark.esimage', blendMode=0, shape=3, shapeAngle=50, shapeRadius=0.7,
-             speedMin=1.5, speedMax=6.5, gravity={'x': 0, 'y': -9.8, 'z': 0}, damping=0.15, lifetimeMin=0.45, lifetimeMax=1.1, maxParticles=9000,
-             startSizeMin=0.05, startSizeMax=0.13, endSizeMin=0.04, endSizeMax=0.1, renderMode=1, velocityScale=0.035, lengthScale=1.6, intensity=1.2,
-             rotationMax=0, angularVelocityMin=0, angularVelocityMax=0,
-             colorGradient={'stops': [{'t': 0, 'color': {'r': 1, 'g': 1, 'b': 1, 'a': 0.85}}, {'t': 0.7, 'color': {'r': 0.95, 'g': 0.98, 'b': 1, 'a': 0.7}},
-                                      {'t': 1, 'color': {'r': 0.9, 'g': 0.96, 'b': 1, 'a': 0}}]})
 
 
 def worn(step, plates, metal, seed):
@@ -1534,8 +1525,8 @@ def make_scene():
         'layers': [f'assets/anchorage/{name}.esterrainlayer' for name in ('grass', 'sand', 'scrub', 'rock')]}}])
     add('AnchorageWater', [transform((sea[0], 0, sea[2])), {'type': 'WaterZone', 'data': {
         'sizeX': a['size'], 'sizeZ': a['size'], 'resolution': 1024, 'material': 'assets/anchorage/water.esmaterial',
-        'waveLength': 120, 'waveSpeed': 1, 'waveDirection': 232, 'surf': 1.0, 'surfLength': 24, 'cellSize': 2, 'cells': 64, 'rings': 7,
-        'ripples': 128, 'rippleSize': 140, 'rippleSpeed': 7, 'rippleDamping': 0.25, 'foamFade': 0.4}}])
+        'waveLength': 120, 'waveSpeed': 1, 'waveDirection': 232, 'surf': 1.0, 'surfLength': 24, 'cellSize': 0.25, 'cells': 64, 'rings': 10,
+        'ripples': 128, 'rippleSize': 140, 'rippleSpeed': 7, 'rippleDamping': 0.25, 'foamFade': 0.4, 'spray': 1}}])
     add('AnchorageSea', [transform(sea), {'type': 'WaterBody', 'data': {'form': 0, 'waveHeight': 1.5, 'shoreWidth': 26}}])
     place = add('Anchorage', [transform(sea)])
     moored = add('AnchorageShip', [transform(a['ship'])], place)
@@ -1550,7 +1541,6 @@ def make_scene():
         add(f'AnchorageBuoyGlass{i}', [transform((0, 4.9, 0), None, (0.32,) * 3), mesh('flare', 'assets/materials/flare-bolt.esmaterial', None, False, False, True, False)], buoy)
         add(f'AnchorageBuoyLamp{i}', [transform((0, 5.0, 0)), {'type': 'Light', 'data': {'type': 0, 'color': {'r': 1.0, 'g': 0.42, 'b': 0.06, 'a': 1}, 'intensity': 0, 'radius': 40, 'enabled': True, 'meshShadows': False}}], buoy)
     # The spray's emitter, its cone turned to point up: it is fired where the breakers are, not from where it stands.
-    add('AnchorageSpray', [transform((0, 0, 0), {'x': -0.7071068, 'y': 0, 'z': 0, 'w': 0.7071068}), emitter(**SPRAY)], place)
     stones = random.Random(211)
     for i, (sx, sz, radius, top, kind) in enumerate(a['stacks']):
         # Turned mostly about the upright, so a rock stands as tall as it was made.

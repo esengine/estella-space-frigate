@@ -1,4 +1,4 @@
-import { Light, Material, MeshRenderer, Particle, PostProcessVolume, Transform, Weather, pendingShaders } from 'esengine';
+import { Light, Material, MeshRenderer, PostProcessVolume, Transform, Weather, pendingShaders } from 'esengine';
 import type { App, Entity, PostProcessVolumeData, World } from 'esengine';
 import { TerrainsRes } from 'esengine/terrain';
 import { WatersRes } from 'esengine/water';
@@ -48,12 +48,12 @@ export const ANCHORAGE: V = ANCHORAGE_SHAPE.at;
  * nought, she lies at its origin with her bow to +z, and the way out to the open sea is toward +x and +z. In the order the weather
  * suits: the bay, the surf, the rings and the swell in the clear, then the rain and the view from under it.
  */
-/** The view along the beach: from in the surf, low over the white water, looking along the rows of it. */
+/**
+ * The view of the surf: from over the white water inshore of the break, looking down along the line the swell breaks on, where each
+ * wave's lip goes over.
+ */
 function shore(): Shot {
-    const [bx, bz] = ANCHORAGE_SHAPE.beach, far = Math.hypot(bx, bz) || 1;
-    const out = [-bx / far, -bz / far], along = [-out[1]!, out[0]!];
-    const at = (off: number, by: number, y: number): V => [bx + out[0]! * off + along[0]! * by, y, bz + out[1]! * off + along[1]! * by];
-    return { name: 'THE SHORE', look: 'THE SWELL BREAKS WHERE THE WATER IS TOO SHALLOW TO CARRY IT, AND RUNS IN AS ROWS OF WHITE WATER', from: at(52, -68, 5), to: at(50, -47, 3.5), at: at(31, 71, 0.5), fov: 55, seconds: 9 };
+    return { name: 'THE SHORE', look: 'THE SWELL BREAKS WHERE THE WATER IS TOO SHALLOW TO CARRY IT: ITS LIP GOES OVER, AND IT RUNS IN AS WHITE WATER', from: [-423.2, 6, -262], to: [-421, 5.2, -255], at: [-412, 0.5, -222], fov: 30, seconds: 9 };
 }
 
 export const SEA_SHOTS: readonly Shot[] = [
@@ -72,7 +72,7 @@ export const PLACES: Record<Place, { title: string; at: V; shots: readonly Shot[
 };
 
 /** `asked` names a place asked for by a button on the glass, for a hand with no keyboard; the keys are read where the camera is placed. */
-export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place | '', since: 0, shot: 0, shots: SHOTS.length, title: '', name: '', look: '', into: 0, beacon: 0, afloat: 0, heave: 0, veil: 0, making: 0, waiting: '', line: [] as number[][], spray: 0 };
+export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place | '', since: 0, shot: 0, shots: SHOTS.length, title: '', name: '', look: '', into: 0, beacon: 0, afloat: 0, heave: 0, veil: 0, making: 0, waiting: '', line: [] as number[][] };
 
 /**
  * How the anchorage is lit and what its sky does: the sun's way, what the sky gives, how deep her keel lies, and the weather it
@@ -82,7 +82,7 @@ export const showroom = { on: false, place: 'dock' as Place, asked: '' as Place 
  */
 export const SEA_LOOK = {
     sun: [-0.52, -0.5, -0.69] as [number, number, number], sky: 0.5, reflection: 1,
-    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, spray: 0, drive: 255, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
+    seat: 4, patience: 120, haze: 0.00016, drops: 0.03, drive: 255, line: [] as number[], air: {} as Record<string, number>, off: [] as string[], water: {} as Record<string, number>, weather: 'clear,clear,rain', hold: 14, turn: 4, force: '',
 };
 
 /** How the hall is lit, as shares of what the scene gives its lamps and the way the sun comes in: a check may try others before she is shown. */
@@ -141,7 +141,7 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void, t
     registerWorldRules(floraRules(ISLAND, ISLAND_GROWTH, { level: ANCHORAGE[1], grain: 0.14 }));
     let sea: Entity[] = [], moored: Entity | null = null, buoys: Array<{ body: Entity; lamp: Entity | null; x: number; z: number }> = [];
     let daylight: { volume: PostProcessVolumeData; sun: Record<string, unknown>; sunTurn: { x: number; y: number; z: number; w: number }; lights: Record<string, Record<string, unknown>> } | null = null;
-    let weather: Entity | null = null, forced = '', blink = -1;
+    let weather: Entity | null = null, growth: Entity | null = null, forced = '', blink = -1;
     const ride = { y: 0, pitch: 0, roll: 0 };
     const NOZZLES = [-15, -5, 5, 15], due = NOZZLES.map((_, i) => 0.2 * i);
     const PRESETS = ['clear', 'mist', 'overcast', 'rain', 'storm', 'snow'];
@@ -201,26 +201,6 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void, t
         }
     };
     // She and the buoys ride the sea: each is put at the height the water is drawn with there, and leans as it slopes.
-    // Where a breaker's lip is going over, water is torn off it. Places round the eye are asked each frame whether a crest stands there
-    // now (the engine's breaker at a place: how far through its beat it is, and how high it rises); where one does, taller than a
-    // knee, drops leave the water there with the wave's own speed, fly on ahead of the crest and fall back into it.
-    let mist: Entity | null = null;
-    const spray = (dt: number, eye: readonly number[]): void => {
-        const waters = app.getResource(WatersRes), particles = app.getResource(Particle);
-        if (!waters || !particles || mist === null || SEA_LOOK.spray <= 0) return;
-        const asked = Math.min(420, Math.round(20000 * dt * SEA_LOOK.spray));
-        let fired = 0;
-        for (let i = 0; i < asked && fired < 90; i++) {
-            const turn = Math.random() * Math.PI * 2, far = 6 + 90 * Math.sqrt(Math.random());
-            const x = eye[0]! + Math.cos(turn) * far, z = eye[2]! + Math.sin(turn) * far;
-            const breaker = waters.sampleBreaker(x, z);
-            if (!breaker || breaker.rise < 0.45 || (breaker.phase > 0.04 && breaker.phase < 0.97)) continue;
-            const run = breaker.celerity * 0.75;
-            particles.emitAt(mist, 5, { x, y: breaker.surface[1] + 0.1, z }, { velocity: { x: breaker.shoreward[0] * run, y: 0, z: breaker.shoreward[1] * run } });
-            fired++;
-        }
-        showroom.spray += fired;
-    };
     const float = (dt: number): void => {
         const waters = app.getResource(WatersRes);
         const level = ANCHORAGE[1], ease = Math.min(1, dt * 2.2);
@@ -317,10 +297,13 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void, t
             relight(on);
         } else {
             for (const e of sea) world.setEntitySelfActive(e, on);
-            const ground = world.findEntityByName('AnchorageGround');
-            if (ground !== null) {
-                if (on && !world.has(ground, WorldGen)) world.insert(ground, WorldGen, { rules: ISLAND, version: 1, world: 'anchorage', seed: 7, paintGround: false, surface: WorldSurface.Plane, seaLevel: ANCHORAGE[1], groundStep: 1.5 });
-                else if (!on && world.has(ground, WorldGen)) world.remove(ground, WorldGen);
+            // Its growth is an entity of its own, made on the way in and unmade on the way out: what a world has laid out goes with its entity.
+            if (growth !== null && world.valid(growth)) world.despawn(growth);
+            growth = null;
+            if (on && SEA_LOOK.off.indexOf('growth') < 0) {
+                growth = world.spawn('AnchorageGrowth');
+                world.insert(growth, Transform, { position: { x: 0, y: 0, z: 0 } });
+                world.insert(growth, WorldGen, { rules: ISLAND, version: 1, world: 'anchorage', seed: 7, paintGround: false, surface: WorldSurface.Plane, seaLevel: ANCHORAGE[1], groundStep: 1.5 });
             }
             tint(on ? ISLAND_GROWTH : null);
             hideSpace(on);
@@ -337,7 +320,6 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void, t
             sea = SEA.map((name) => world.findEntityByName(name)).filter((e): e is Entity => e !== null);
             for (const e of sea) world.setEntitySelfActive(e, false);
             moored = world.findEntityByName('AnchorageShip');
-            mist = world.findEntityByName('AnchorageSpray');
             buoys = ANCHORAGE_SHAPE.buoys.flatMap(([x, z], i) => {
                 const body = world.findEntityByName(`AnchorageBuoy${i}`);
                 return body === null ? [] : [{ body, lamp: world.findEntityByName(`AnchorageBuoyLamp${i}`), x, z }];
@@ -368,7 +350,6 @@ export function createShowroom(app: App, hideSpace: (hidden: boolean) => void, t
         } else float(dt);
         const k = left / shot.seconds, eased = k * k * (3 - 2 * k);
         const eye = shot.from.map((c, i) => home[i]! + c + (shot.to[i]! - c) * eased) as unknown as [number, number, number];
-        if (showroom.place === 'anchorage' && made) spray(dt, eye);
         return { eye, target: [home[0] + shot.at[0], home[1] + shot.at[1], home[2] + shot.at[2]], fov: shot.fov };
     };
 }

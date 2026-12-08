@@ -131,7 +131,9 @@ try {
     await page.evaluate(() => { window.__spaceHud.showroom.asked = 'anchorage'; });
     await step(60);
     const back = await seen();
-    expect('asked for again she is back at the helm, the anchorage switched off', !back.on && Math.abs(back.eyeY) < 500 && back.draws <= before.draws + 8, { back, before });
+    // What she draws under way is not one number: it moves by ten or so as the field goes by, with no visit to anywhere. What a place
+    // left switched on is far more than that (the anchorage alone is some forty draws).
+    expect('asked for again she is back at the helm, the anchorage switched off', !back.on && Math.abs(back.eyeY) < 500 && back.draws <= before.draws + 16, { back, before });
     await page.screenshot({ path: path.join(out, `${level}-0-back.png`), timeout: 60000 });
     if (process.env.ANCHORAGE_AGAIN) {
         // A second visit, to see what the first one left ready.
